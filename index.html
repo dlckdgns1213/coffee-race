@@ -635,9 +635,9 @@ duck:{name:'오리',emoji:'🦆',col:'#FFFFFF',step:16,nose:33,
 const KEYS=Object.keys(ANIMALS);
 
 /* ---------- setup state ---------- */
-let N=4,coffee=4,players=[];
-try{const s=JSON.parse(localStorage.getItem('coffeeRace')||'null');if(s){N=clamp(s.N||4,2,16);coffee=s.coffee||N;players=s.players||[];}}catch(e){}
-function save(){try{localStorage.setItem('coffeeRace',JSON.stringify({N,coffee,players}))}catch(e){}}
+let N=4,coffee=4,players=[],mystery=false;
+try{const s=JSON.parse(localStorage.getItem('coffeeRace')||'null');if(s){N=clamp(s.N||4,2,16);coffee=s.coffee||N;mystery=!!s.mystery;players=s.players||[];}}catch(e){}
+function save(){try{localStorage.setItem('coffeeRace',JSON.stringify({N,coffee,players,mystery}))}catch(e){}}
 function show(id){document.querySelectorAll('.screen,#race').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
 const rankName=(k,n)=>k===n?'꼴찌':k+'등';
 
@@ -688,9 +688,9 @@ function refreshSelects(){
   });
 }
 function renderRanks(){
-  $('rankGrid').innerHTML=Array.from({length:N},(_,i)=>i+1).map(k=>`<button class="chip${k===coffee?' sel':''}" data-k="${k}">${rankName(k,N)}</button>`).join('');
+  $('rankGrid').innerHTML=Array.from({length:N},(_,i)=>i+1).map(k=>`<button class="chip${k===coffee&&!mystery?' sel':''}" data-k="${k}">${rankName(k,N)}</button>`).join('')+`<button class="chip${mystery?' sel':''}" data-k="0" style="grid-column:1/-1">❓ 미스터리 (막판에 공개)</button>`;
 }
-$('rankGrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;coffee=+b.dataset.k;renderRanks();});
+$('rankGrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;mystery=!k;if(k)coffee=k;renderRanks();});
 
 $('toS2').onclick=()=>{renderPlayers();$('nameErr').textContent='';show('s2');showDup();};
 $('backS1').onclick=()=>show('s1');
@@ -709,7 +709,7 @@ function prepareLineup(){
   const chosen=new Set(players.filter(p=>p.pick!=='random').map(p=>p.pick));
   const rest=shuffle(KEYS.filter(k=>!chosen.has(k)));
   lineup=players.map(p=>({name:p.name,key:p.pick==='random'?rest.shift():p.pick,random:p.pick==='random'}));
-  $('coffeeInfo').textContent=N>8?'☕ 예선 → 결승, 결승 꼴찌가 커피를 삽니다':`☕ ${rankName(coffee,N)}가 커피를 삽니다`;
+  $('coffeeInfo').textContent=N>8?'☕ 예선 → 결승, 결승 꼴찌가 커피를 삽니다':mystery?'❓ 커피 살 등수는 경주 막판에 공개됩니다':`☕ ${rankName(coffee,N)}가 커피를 삽니다`;
   $('startRace').textContent=N>8?'🎲 조 추첨':'🏁 경주 시작';
   const box=$('lineup');box.innerHTML='';
   lineup.forEach(l=>{
@@ -749,8 +749,9 @@ function brScreen(title,sub,cards,btn,go){
   cards.forEach(c=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<p class="gt">${c.t}</p><div class="grp">${c.items.map(x=>giHtml(x.l,x.cls,x.tag)).join('')}</div>`;fillNames(d,c.items.map(x=>x.l));body.appendChild(d);});
   $('brGo').textContent=btn;$('brGo').onclick=go;$('brReplay').style.display='none';show('s4');
 }
+const drawRank=n=>1+Math.floor(rnd()*n); // 미스터리 등수: 모든 등수가 같은 확률
 function beginGame(){
-  if(N<=8){runRace({kind:'single',entries:lineup,done:sorted=>finalResult(sorted,null)});return;}
+  if(N<=8){const k=mystery?drawRank(N):coffee;runRace({kind:'single',k,secret:mystery,entries:lineup,done:sorted=>finalResult(sorted,null,k)});return;}
   const [A,B]=makeGroups(lineup);TOUR={A,B,advA:[],advB:[],esc:[]};
   brScreen('조 추첨 결과',`각 조 하위 ${advCount(A.length)}명 · ${advCount(B.length)}명이 결승에 올라가요`,
     [{t:`A조 (${A.length}명)`,items:A.map(l=>({l}))},{t:`B조 (${B.length}명)`,items:B.map(l=>({l}))}],
@@ -805,6 +806,7 @@ function sfxRoll(k){ // 매 프레임 부른다. 0.1초 앞까지만 예약해�
   if(!canPlay())return;const now=AC.currentTime;if(rollNext<now)rollNext=now+.01;
   while(rollNext<now+.1){drumHit(rollNext,.12+.3*clamp(k,0,1));rollNext+=.068;}
 }
+function sfxTick(){if(canPlay())tone('square',660,660,AC.currentTime,.04,.1);}
 function sfxThump(){if(canPlay())tone('sine',130,38,AC.currentTime+.04,.5,.7);}
 function sfxDing(){if(!canPlay())return;const t=AC.currentTime+.25;tone('triangle',1319,1319,t,.16,.3);tone('triangle',1760,1760,t+.13,.45,.3);}
 function sfxFanfare(){
@@ -866,8 +868,17 @@ function say(txt,hot){
   const w=e.offsetWidth;if(w>G.capW)e.style.fontSize=Math.max(10,17*G.capW/w).toFixed(1)+'px';
 }
 /* 지금 화면에 보이는 속도와 순위만 읽는다. 정해진 결과(X, sorted)는 쓰지 않아서 미리 알려 주지 않는다 */
+/* 1등이 들어올 시각의 75%에 룰렛을 돌려 등수를 공개한다 (가장 빨라도 21초, 골인까지 7초 이상 남는다) */
+function mysteryStep(t){
+  const m=G.secret;if(!m||G.phase!=='race'||t<m.at)return false;
+  const n=G.n,k=G.cfg.k,total=n*2+k,e=Math.min(1,(t-m.at)/2.6),step=Math.min(total-1,Math.floor(total*(1-Math.pow(1-e,2.2))));
+  if(step!==m.step){m.step=step;const cur=step%n;G.hl=i=>i===cur?'cf':'';sfxTick();say(`❓ 오늘의 당첨 등수는… ${rankName(cur+1,n)}?`,true);}
+  if(e<1)return true;
+  G.secret=null;G.focus=m.focus;G.hl=m.hl;sfxThump();sfxDing();
+  const C=G.cast,now=performance.now();say(`🎯 오늘의 당첨: ${rankName(k,n)}!!`,true);C.p=9;C.from=now;C.until=now+1800;return true;
+}
 function commentate(now,order,t){
-  const C=G.cast;if(G.phase==='count')return;
+  const C=G.cast;if(G.phase==='count')return;if(mysteryStep(t))return;
   if(G.phase!=='race'){say('');return;}
   if(!C.until){C.until=now+1500;C.from=now;C.p=0;say('🎙️ 출발했습니다!');}
   const pick=(list,r,other)=>{const free=list.filter(x=>!C.used.has(x+r.lane));const l=(free.length?free:list)[Math.floor(rnd()*(free.length||list.length))];C.used.add(l+r.lane);
@@ -885,7 +896,7 @@ function commentate(now,order,t){
   else if(C.lead!==C.leadTold&&t>3&&t-C.leadAt>.5&&!order[0].fin){const r=order[0];if(C.leadTold===undefined)C.leadTold=r;else offer(1,()=>{C.leadTold=r;return pick(['🏁 선두가 바뀝니다! {I} 1등!','🏁 {S} 선두로 나섭니다!'],r);});}
   // 막판 응원: 커피(예선은 결승행) 경계에 있는 사람
   const heat=G.cfg.kind==='heat',k=G.focus[G.focus.length-1],me=order[k-1];
-  if(!me.fin&&me.fr>G.FINC-G.W*.8){
+  if(!G.secret&&!me.fin&&me.fr>G.FINC-G.W*.8){
     const a=heat?order[k-2]:k===G.n?order[k-2]:me,b=heat||k===G.n?me:order[k],fa=nameForms(a.name),fb=nameForms(b.name);
     if(!a.fin&&!b.fin&&Math.abs(a.fr-b.fr)<40+60*G.s&&!C.tight)offer(4,()=>{C.tight=true;return '🔥 '+(fa.ko&&fb.ko?`${fa.or} ${fb.or}!`:`${a.name} vs ${b.name}!`);},true);
     else offer(3,()=>'📣 '+pick(heat?['{I} 힘내라!!','{I} 결승행 위기!','{I} 조금만 더!!','{I} 달려라!!']:k===G.n?['{I} 힘내라!!','{I} 커피 사기 직전!','{I} 조금만 더!!','{I} 달려라!!']:['{I} 지금 커피 자리!','{I} 이대로면 커피!',k===1?'{I} 살살 달려라!!':'{I} 힘내라!!','{I} 커피 사기 직전!'],me),true);
@@ -967,11 +978,13 @@ function runRace(cfg){
   const racers=cfg.entries.map((l,i)=>({src:l,name:l.name,key:l.key,lane:i,A:ANIMALS[l.key],X:28+10*rnd(),shape:makeShape(l.key),fin:false,rank:0,fr:0,d:0}));
   const sorted=racers.slice().sort((a,b)=>a.X-b.X);
   let decIdx,focus,hl;
-  if(cfg.kind==='single'){const k=coffee;decIdx=k<n?k-1:n-2;focus=[k];hl=i=>i+1===k?'cf':'';}
+  if(cfg.kind==='single'){const k=cfg.k||n;decIdx=k<n?k-1:n-2;focus=[k];hl=i=>i+1===k?'cf':'';}
   else if(cfg.kind==='final'){decIdx=n-2;focus=[n];hl=i=>i+1===n?'cf':'';}
   else{const e=n-advCount(n);decIdx=e-1;focus=[e,e+1];hl=i=>i<e?'esc':'adv';}
   G={cfg,n,racers,sorted,dec:sorted[decIdx],next:sorted[decIdx+1],focus,hl,simT:-3.4,ts:1,phase:'count',fin:0,last:performance.now(),parts:[],hudKey:'',cam:null,endAt:0,cast:{used:new Set(),until:0},cheers:[]};
   window.__G=G;
+  // 미스터리: 공개 전에는 카메라와 순위표, 자막 어디에도 당첨 등수를 쓰지 않는다
+  if(cfg.secret){G.secret={focus,hl,at:sorted[0].X*.75,step:-1};G.focus=[Math.ceil(n/2),Math.floor(n/2)+1];G.hl=()=>'';}
   G.layers={lanes:mk('g',{},svg),tags:mk('g',{},svg),cheer:mk('g',{},svg),anim:mk('g',{},svg),fx:mk('g',{},svg),photo:mk('g',{},svg),bar:mk('g',{},svg)};
   racers.forEach(r=>{r.g=mk('g',{},G.layers.anim);r.g.innerHTML=r.A.art;r.refs={_pf:0};r.g.querySelectorAll('[data-p]').forEach(e=>r.refs[e.dataset.p]=e);
     r.tag=mk('text',{'font-weight':800,fill:'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
@@ -1180,7 +1193,7 @@ function stepCheers(dt){
 }
 
 function updHud(order){
-  const key=order.map(r=>r.lane+(r.fin?'f':'')).join(',');
+  const key=order.map((r,i)=>r.lane+(r.fin?'f':'')+G.hl(i)).join(',');
   if(key===G.hudKey)return;G.hudKey=key;
   const hud=$('hud');hud.innerHTML='';
   order.forEach((r,k)=>{const cls=G.hl(k),d=document.createElement('div');d.className='hr '+cls+(r.fin?' done':'');
@@ -1268,9 +1281,9 @@ function loop(now){
     if(G.endAt&&now-G.endAt>1200){endRace();return;}
   }
   const t=Math.max(0,G.simT),frozen=G.phase==='photo';
+  for(const r of G.sorted)if(!r.fin&&t>=r.X-1e-9){r.fin=true;r.rank=++G.fin;} // 한 프레임에 여럿이 들어와도 레인이 아니라 시각 순서로 등수를 매긴다
   G.racers.forEach(r=>{
     if(!frozen||!G.frozen)place(r,t/r.T,G.phase!=='count'); // 멈추는 첫 프레임은 정확히 결정 순간(D)의 모습으로 그린다
-    if(!r.fin&&t>=r.X-1e-9){r.fin=true;r.rank=++G.fin;}
     r.fr=front(r);
     r.dot.setAttribute('x',f2(G.bx0+(G.bx1-G.bx0)*clamp(r.d/G.L,0,1)));
   });
@@ -1336,15 +1349,15 @@ $('brReplay').onclick=()=>startReplay('s4');$('resReplay').onclick=()=>startRepl
 function showBanner(){
   const cfg=G.cfg;
   if(cfg.kind==='heat'){$('bn1').textContent=`${cfg.group}조 예선 · 탈출 확정!`;$('bn2').textContent=`🔥 ${G.next.A.emoji} ${G.next.name}부터 결승행`;}
-  else{const l=cfg.kind==='single'?G.sorted[coffee-1]:G.sorted[G.n-1];
-    $('bn1').textContent=`${cfg.kind==='single'?rankName(coffee,G.n):'결승 꼴찌'} 확정!`;$('bn2').textContent=`☕ ${l.A.emoji} ${l.name} 당첨!`;}
+  else{const l=cfg.kind==='single'?G.sorted[cfg.k-1]:G.sorted[G.n-1];
+    $('bn1').textContent=`${cfg.kind==='single'?rankName(cfg.k,G.n):'결승 꼴찌'} 확정!`;$('bn2').textContent=`☕ ${l.A.emoji} ${l.name} 당첨!`;}
   $('banner').classList.add('on');
 }
 function endRace(){wakeOff();G.cfg.done(G.sorted);}
-function finalResult(sorted,esc){
-  const n=sorted.length,k=esc?n:coffee,l=sorted[k-1];
+function finalResult(sorted,esc,rank){
+  const n=sorted.length,k=esc?n:rank,l=sorted[k-1];
   $('resTitle').textContent=`${l.name} 님이 커피 쏩니다!`;
-  $('resSub').textContent=`${l.A.emoji} ${l.A.name} · ${esc?'결승 꼴찌':rankName(coffee,n)}`;
+  $('resSub').textContent=`${l.A.emoji} ${l.A.name} · ${esc?'결승 꼴찌':rankName(k,n)}`;
   $('resList').innerHTML='';
   sorted.forEach((r,i)=>{const d=document.createElement('div');d.className='rr'+(i+1===k?' cf':'');
     d.innerHTML=`<span class="r">${i+1}등</span><span class="em">${r.A.emoji}</span><span class="nm"></span>${i+1===k?'<span class="cup">☕</span>':''}`;
@@ -1369,6 +1382,7 @@ function fsChange(){const on=!!fsEl();$('fsOff').style.display=on?'flex':'none';
 document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
 
 /* 테스트용: 토너먼트 꼴찌 확률 시뮬레이션 (실제 조 나누기·진출 규칙 함수 그대로 사용) */
+window.__draw=drawRank;
 window.__simTour=(n,trials)=>{const cnt=new Array(n).fill(0),ppl=Array.from({length:n},(_,i)=>({id:i}));
   for(let t=0;t<trials;t++){const [A,B]=makeGroups(ppl);const heat=g=>{const s=shuffle(g.slice());return s.slice(s.length-advCount(s.length));};
     const fin=shuffle([...heat(A),...heat(B)]);cnt[fin[fin.length-1].id]++;}return cnt;};
