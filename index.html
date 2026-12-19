@@ -126,6 +126,10 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
 .mute{background:rgba(20,20,20,.28);font-size:18px}
 #mute1{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:24px}
 #fsOff{position:fixed;top:10px;right:10px;width:32px;height:32px;font-size:16px;background:rgba(20,20,20,.3);z-index:50;display:none}
+#rpBar{position:absolute;top:8px;right:52px;display:none;gap:8px}
+#rpBar button{border:0;border-radius:12px;background:rgba(20,20,20,.72);color:#fff;font:800 15px/1 inherit;font-family:inherit;padding:11px 14px}
+#race.rp #hud,#race.rp #slow,#race.rp #count,#race.rp #hint,#race.rp #fsOn{display:none!important}
+#race.rp #rpBar{display:flex}
 #toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(20,20,20,.8);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:14px;max-width:80%;text-align:center;display:none;pointer-events:none}
 </style>
 <section id="race">
@@ -140,6 +144,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
   <div id="banner"><div class="b1" id="bn1"></div><div class="b2" id="bn2"></div></div>
   <button class="fsb" id="fsOn" aria-label="전체화면">⛶</button>
   <button class="fsb mute" id="muteR"></button>
+  <div id="rpBar"><button id="rpAgain">↺ 한 번 더</button><button id="rpClose">✕ 닫기</button></div>
   <div id="toast"></div>
 </section>
 <button class="fsb" id="fsOff" aria-label="전체화면 나가기">✕</button>
@@ -157,6 +162,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
   <h1 id="brTitle"></h1>
   <p class="sub" id="brSub"></p>
   <div id="brBody"></div>
+  <button class="btn ghost" id="brReplay" style="display:none;margin-bottom:10px">🎥 판독 다시보기</button>
   <button class="btn" id="brGo"></button>
 </div></section>
 <style>
@@ -175,6 +181,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
   <p class="sub" id="resSub"></p>
   <div class="card"><div class="res" id="resList"></div></div>
   <div class="card" id="escCard" style="display:none"><h2>🏃 예선 탈출</h2><div class="grp" id="escList"></div></div>
+  <button class="btn ghost" id="resReplay" style="margin-bottom:10px">🎥 판독 다시보기</button>
   <button class="btn" id="again">같은 멤버로 다시</button>
   <button class="btn ghost" id="home">처음으로</button>
 </div></section>
@@ -407,7 +414,7 @@ turtle:{name:'거북이',emoji:'🐢',col:'#4E8F3A',step:12,nose:47,
   [r.l0,r.l1,r.l2,r.l3].forEach((l,i)=>tf(l,`translate(${f2((i%2?1:-1)*3*Math.sin(ph)*(1-rk))},${f2(-2*Math.max(0,Math.sin(ph+i))*(1-rk))}) rotate(${f2(rk*40*Math.sin(c.t*30+i))} ${[-20,-12,14,22][i]} -4)`));
   tf(r.hd,`translate(${f2(1.5*Math.sin(ph))},0)`);
   r.flame.setAttribute('opacity',f2(rk));r.flame.style.display=rk>.01?'':'none';
-  tf(r.flame,`translate(-32,-11) scale(${f2(.7+.5*rnd())},${f2(.9+.2*rnd())}) translate(32,11)`);
+  tf(r.flame,`translate(-32,-11) scale(${f2(.7+.5*(.5+.5*Math.sin(c.t*61)))},${f2(.9+.2*(.5+.5*Math.sin(c.t*47+1)))}) translate(32,11)`);
   r.gog.setAttribute('opacity',1);r.gog.style.display=rk>.4?'':'none';
   tf(r.tb,`translate(0,${f2(-8*rk)}) rotate(${f2(-12*rk)} 0 -10)`);
   if(rk>.5&&rnd()<.6)c.fx('smoke',-66,-11-8*rk,1);
@@ -740,7 +747,7 @@ function brScreen(title,sub,cards,btn,go){
   $('brTitle').textContent=title;$('brSub').textContent=sub;
   const body=$('brBody');body.innerHTML='';
   cards.forEach(c=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<p class="gt">${c.t}</p><div class="grp">${c.items.map(x=>giHtml(x.l,x.cls,x.tag)).join('')}</div>`;fillNames(d,c.items.map(x=>x.l));body.appendChild(d);});
-  $('brGo').textContent=btn;$('brGo').onclick=go;show('s4');
+  $('brGo').textContent=btn;$('brGo').onclick=go;$('brReplay').style.display='none';show('s4');
 }
 function beginGame(){
   if(N<=8){runRace({kind:'single',entries:lineup,done:sorted=>finalResult(sorted,null)});return;}
@@ -758,6 +765,7 @@ function runHeat(g){
     brScreen(`${g}조 예선 결과`,`상위 ${e}명 탈출, 하위 ${n-e}명 결승 진출`,
       [{t:'예선 순위',items:sorted.map((r,i)=>({l:r.src,cls:i<e?'esc':'adv',tag:`${i+1}등 · ${i<e?'탈출':'결승행'}`}))}],
       g==='A'?'🏁 B조 예선 시작':'🔥 결승 시작',next);
+    $('brReplay').style.display='';
   }});
 }
 function runFinal(){
@@ -952,7 +960,7 @@ function applyRot(){
 }
 
 function runRace(cfg){
-  show('race');
+  show('race');raceEl.classList.remove('rp');
   svg.innerHTML='';
   const n=cfg.entries.length;
   const racers=cfg.entries.map((l,i)=>({src:l,name:l.name,key:l.key,lane:i,A:ANIMALS[l.key],X:28+10*rnd(),shape:makeShape(l.key),fin:false,rank:0,fr:0,d:0}));
@@ -1171,6 +1179,7 @@ function placeTag(r,dt,x0){
   r.tagK+=(r.tagTo-r.tagK)*Math.min(1,dt*6);
   r.tag.setAttribute('x',f2(fx_+(bx-fx_)*r.tagK));r.tag.setAttribute('y',f2(r.gy-4));
 }
+const cmLeft=()=>Math.max(1,Math.round((G.FINC-front(G.next))/G.s));
 const laneMid=r=>G.BAR+G.LH*(r.lane+.5);
 function drawPhoto(){
   const ph=G.layers.photo;ph.innerHTML='';
@@ -1225,7 +1234,7 @@ function loop(now){
     else if(e>=1700){const fb=front(G.next),span=G.FINC-fb+180;zoomTgt={x:(fb+G.FINC)/2,y:laneMid(G.next),z:G.zB??=fitZoom(G.next,clamp(G.W/span,1.3,zMax))};}
     else zoomTgt={x:G.cam.x,y:G.H/2,z:1};
     if(e>350&&!G.photoDrawn){G.photoDrawn=true;drawPhoto();$('slow').style.display='none';G.layers.tags.style.display='none';showCall(G.dec,G.cfg.kind==='heat'?'탈출!':'골인!',G.zA??=fitZoom(G.dec,zMax));}
-    if(e>=1700&&!G.call2){G.call2=true;showCall(G.next,`아직 ${Math.max(1,Math.round((G.FINC-front(G.next))/G.s))}cm`,zoomTgt.z);}
+    if(e>=1700&&!G.call2){G.call2=true;showCall(G.next,`아직 ${cmLeft()}cm`,zoomTgt.z);}
     if(e>3300&&!G.bannerOn){G.bannerOn=true;$('call').style.display='none';showBanner();sfxThump();if(G.cfg.kind==='heat')sfxDing();else sfxFanfare();}
     if(e>5200){G.phase='finish';$('banner').classList.remove('on');G.layers.photo.innerHTML='';$('slow').style.display='none';hideCall();}
   }else if(G.phase==='finish'){
@@ -1235,11 +1244,12 @@ function loop(now){
   }
   const t=Math.max(0,G.simT),frozen=G.phase==='photo';
   G.racers.forEach(r=>{
-    if(!frozen)place(r,t/r.T,G.phase!=='count');
+    if(!frozen||!G.frozen)place(r,t/r.T,G.phase!=='count'); // 멈추는 첫 프레임은 정확히 결정 순간(D)의 모습으로 그린다
     if(!r.fin&&t>=r.X-1e-9){r.fin=true;r.rank=++G.fin;}
     r.fr=front(r);
     r.dot.setAttribute('x',f2(G.bx0+(G.bx1-G.bx0)*clamp(r.d/G.L,0,1)));
   });
+  G.frozen=frozen;
   const pdt=frozen?0:dtR*(G.phase==='count'?0:G.ts);
   G.parts=G.parts.filter(p=>{p.life-=pdt;if(p.life<=0){p.el.remove();return false;}
     p.vy+=p.g*pdt;p.x+=p.vx*pdt;p.y=Math.min(p.y+p.vy*pdt,G.H);p.r+=p.gr*pdt;
@@ -1250,8 +1260,7 @@ function loop(now){
   else{const fx_=G.phase==='count'?0:focusX(order);G.camT={x:clamp(fx_-G.W*.1,G.W/2,G.WL-G.W/2),y:G.H/2,z:1};}
   const k=Math.min(1,dtR*(zoomTgt?4.5:2.6)),c=G.cam,T=G.camT;
   c.x+=(T.x-c.x)*k;c.y+=(T.y-c.y)*k;c.z+=(T.z-c.z)*k;
-  const w=G.W/c.z,h=G.H/c.z,x0=clamp(c.x-w/2,0,G.WL-w),y0=clamp(c.y-h/2,0,G.H-h);
-  svg.setAttribute('viewBox',`${f2(x0)} ${f2(y0)} ${f2(w)} ${f2(h)}`);
+  const{w,x0,y0}=applyCam();
   tf(G.layers.bar,`translate(${f2(x0)},${f2(y0)}) scale(${f2(w/G.W)})`);
   G.layers.bar.setAttribute('opacity',f2(clamp(1-(c.z-1)*5,0,1)));
   updHud(order);
@@ -1259,6 +1268,46 @@ function loop(now){
   commentate(now,order,t);
   requestAnimationFrame(loop);
 }
+function applyCam(){
+  const c=G.cam,w=G.W/c.z,h=G.H/c.z,x0=clamp(c.x-w/2,0,G.WL-w),y0=clamp(c.y-h/2,0,G.H-h);
+  svg.setAttribute('viewBox',`${f2(x0)} ${f2(y0)} ${f2(w)} ${f2(h)}`);return{w,x0,y0};
+}
+/* ---------- 판독 다시보기 ----------
+   완주 시각 X와 속도 프로필이 그대로 남아 있어서 같은 장면을 다시 계산해 보여 준다. 순위(fin, rank, sorted)는 읽기만 한다 */
+function startReplay(back){
+  G.phase='replay';G.rp={t:G.dec.X-1.5,back,hold:false};G.parts.forEach(p=>p.el.remove());G.parts=[];
+  G.layers.bar.style.display='none';G.layers.tags.style.display='';G.hudR=G.hudB=0;
+  raceEl.classList.add('rp');$('banner').classList.remove('on');$('call').style.display='none';$('flash').style.opacity=0;
+  show('race');const o=applyRot();if(Math.abs(G.W-o.W)>2||Math.abs(G.H-o.H)>2)layout();
+  frameReplay();G.last=performance.now();wakeOn();requestAnimationFrame(replayLoop);
+}
+/* 결정 순간에 두 동물이 되도록 함께 보이는 구도를 미리 잡는다 */
+function frameReplay(){
+  G.racers.forEach(r=>{place(r,G.dec.X/r.T,false);r.tagK=undefined;});
+  const gap=G.FINC-front(G.next),la=Math.min(G.dec.lane,G.next.lane),lb=Math.max(G.dec.lane,G.next.lane);
+  const fx_=Math.min(G.W*.7,$('rpBar').offsetLeft-14); // 결승선을 버튼 왼쪽에 두어 결정 순간을 가리지 않는다
+  const z=clamp(Math.min(G.H/((lb-la+1)*G.LH+30),fx_*.88/(gap+150)),1,2.2);
+  G.cam={x:G.FINC-(fx_-G.W/2)/z,y:G.BAR+G.LH*(la+lb+1)/2-10,z};
+}
+function replayLoop(now){
+  if(G.phase!=='replay'||!raceEl.classList.contains('on'))return;
+  const dt=Math.min(.05,(now-G.last)/1000),o=applyRot(),q=G.rp,D=G.dec.X;G.last=now;
+  if(Math.abs(G.W-o.W)>2||Math.abs(G.H-o.H)>2){layout();frameReplay();q.shown=false;G.layers.photo.innerHTML='';}
+  if(!q.hold){
+    const left=D-q.t;q.t=Math.min(D,q.t+dt*(left>.6?.35:.12));
+    say('🎥 느린 화면으로 다시 봅니다');if(left<.6)sfxRoll(.3*(1-left/.6));
+    if(q.t>=D){q.hold=true;sfxThump();}
+  }
+  G.racers.forEach(r=>place(r,q.t/r.T,false));
+  const{x0}=applyCam();G.racers.forEach(r=>placeTag(r,dt,x0));
+  if(q.hold&&!q.shown){q.shown=true;drawPhoto();
+    say(`${G.dec.A.emoji} ${G.dec.name} ${G.cfg.kind==='heat'?'탈출!':'골인!'}  ·  ${G.next.A.emoji} ${G.next.name} 아직 ${cmLeft()}cm`,true);}
+  requestAnimationFrame(replayLoop);
+}
+function closeReplay(){if(G.phase!=='replay')return;G.phase='finish';G.layers.photo.innerHTML='';raceEl.classList.remove('rp');wakeOff();show(G.rp.back);}
+$('rpAgain').onclick=()=>{if(G.phase!=='replay')return;G.rp.t=G.dec.X-1.5;G.rp.hold=G.rp.shown=false;G.layers.photo.innerHTML='';};
+$('rpClose').onclick=closeReplay;
+$('brReplay').onclick=()=>startReplay('s4');$('resReplay').onclick=()=>startReplay('s5');
 function showBanner(){
   const cfg=G.cfg;
   if(cfg.kind==='heat'){$('bn1').textContent=`${cfg.group}조 예선 · 탈출 확정!`;$('bn2').textContent=`🔥 ${G.next.A.emoji} ${G.next.name}부터 결승행`;}
