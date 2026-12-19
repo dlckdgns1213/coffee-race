@@ -118,8 +118,10 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
 #banner .b2{font-size:34px;font-weight:900;color:var(--brown);line-height:1.15;word-break:keep-all}
 #race.rot{inset:auto;top:0;left:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 #hint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:rgba(20,20,20,.6);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:20px;display:none;pointer-events:none;white-space:nowrap}
+#cast{position:absolute;left:0;right:0;bottom:0;background:#5A3414;color:#FFF7E6;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;pointer-events:none}
+#cast.hot{background:#B3261E;color:#fff}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.fsb{position:absolute;width:40px;height:40px;border:0;border-radius:10px;background:rgba(20,20,20,.28);color:#fff;font-size:22px;line-height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+.fsb{position:absolute;width:40px;height:28px;border:0;border-radius:10px;background:rgba(20,20,20,.28);color:#fff;font-size:22px;line-height:40px;padding:0;display:flex;align-items:center;justify-content:center}
 #fsOn{bottom:10px;right:10px}
 #fsOff{position:fixed;top:10px;right:10px;width:32px;height:32px;font-size:16px;background:rgba(20,20,20,.3);z-index:50;display:none}
 #toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(20,20,20,.8);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:14px;max-width:80%;text-align:center;display:none;pointer-events:none}
@@ -129,6 +131,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
   <div id="hud"></div>
   <div id="slow">🎥 슬로모션 판독</div>
   <div id="call"></div>
+  <div id="cast"><span id="castT"></span></div>
   <div id="count"></div>
   <div id="hint">📱 폰을 옆으로 눕혀서 보세요</div>
   <div id="flash"></div>
@@ -761,6 +764,66 @@ function runFinal(){
   });
 }
 
+/* ---------- 해설 자막 ---------- */
+/* 이름 뒤에 붙는 말: 받침이 있으면 창훈이/창훈이네, 없으면 미소/미소네. 직함과 한글이 아닌 이름에는 '이'를 붙이지 않는다 */
+const TITLE=/(부장|차장|과장|팀장|사장|회장|실장|반장|국장|원장|소장|점장|사원|연구원|인턴|선생|님|쌤)$/;
+function nameForms(n){
+  const c=n.charCodeAt(n.length-1)-0xAC00,ko=c>=0&&c<11172,jong=ko&&c%28>0,title=TITLE.test(n),nick=jong&&!title?n+'이':n;
+  return{I:nick,N:nick+'네',S:!ko?n+' 선수가':jong&&title?n+'이':nick+'가',ko,or:jong?n+'이냐':n+'냐'};
+}
+const subj=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28>0?'이':'가');
+/* {N} 창훈이네  {S} 창훈이가  {I} 창훈이  {V} 토끼가 */
+const LINES={
+  giraffe:{fast:['{N} 기린, 성큼성큼 질주!','긴 다리 시동! {S} 달립니다!']},
+  elephant:{fast:['{N} 코끼리, 쿵쿵쿵 돌진!','땅이 울립니다! {S} 돌진합니다!']},
+  frog:{stop:['{N} {V} 점프를 준비합니다!','{N} 개구리, 잠깐 멈칫!'],fast:['{N} 개구리, 폴짝 연속 점프!','{S} 크게 뛰었습니다!']},
+  snake:{fast:['{N} 뱀, 스르륵 속도를 올립니다!','{S} 미끄러지듯 달립니다!']},
+  octopus:{fast:['{N} 문어, 먹물 뿜고 가속!','{S} 먹물을 쏘며 달립니다!']},
+  chicken:{back:['{N} {V} 뒤로 갑니다?!','{N} 닭, 방향을 잃었습니다!'],fast:['{N} 닭, 푸드덕 질주!','{S} 날개까지 폈습니다!']},
+  sloth:{stop:['{N} 나무늘보, 졸고 있습니다…','{N} {V} 하품을 합니다…'],fast:['나무늘보 각성! {S} 달립니다!','{N} 나무늘보가 눈을 떴습니다!']},
+  turtle:{stop:['{N} 거북이 로켓, 불발입니다!','{N} 거북이, 로켓이 안 켜집니다!'],fast:['{N} 거북이, 로켓 점화!','{S} 로켓을 켰습니다!']},
+  rabbit:{stop:['{N} {V} 잠들었습니다!','{N} 토끼, 낮잠에 빠졌습니다!'],fast:['{N} 토끼, 깜짝 놀라 전력 질주!','{S} 깡총깡총 치고 나갑니다!']},
+  croc:{stop:['{N} 악어, 조용히 잠복 중…','{N} {V} 기회를 노립니다…'],fast:['{N} 악어의 급습!','{S} 갑자기 튀어나옵니다!']},
+  dog:{stop:['{N} 강아지, 꼬리를 쫓고 있습니다!','{N} {V} 제자리를 빙글빙글!'],back:['{N} 강아지, 공을 주우러 갑니다!','{N} {V} 공을 보고 돌아섰습니다!'],fast:['{N} 강아지, 신나게 질주!','{S} 꼬리를 흔들며 달립니다!']},
+  monkey:{fast:['{N} 원숭이, 줄을 탔습니다!','{S} 줄을 타고 날아갑니다!']},
+  pig:{stop:['{N} {V} 사과를 먹고 있습니다!','{N} 돼지, 지금은 간식 시간!'],back:['{N} {V} 사과를 발견했습니다!','{N} 돼지, 사과를 주우러 갑니다!'],fast:['{N} 돼지, 데굴데굴 굴러갑니다!','{S} 먹은 힘으로 달립니다!']},
+  kangaroo:{stop:['{N} 캥거루, 숨을 고릅니다!','{N} {V} 잠깐 쉬어 갑니다!'],fast:['{N} 캥거루, 큰 점프!','{S} 껑충 뛰어오릅니다!']},
+  panda:{stop:['{N} {V} 넘어졌습니다!','{N} 판다, 꽈당!'],fast:['{N} 판다, 데굴데굴 굴러갑니다!','{S} 구르기 시작했습니다!']},
+  duck:{back:['{N} 오리, 새끼를 챙기러 갑니다!','{N} {V} 새끼들에게 돌아갑니다!'],fast:['{N} 오리 가족, 종종걸음 질주!','{S} 새끼들과 함께 달립니다!']},
+};
+function say(txt,hot){
+  const e=$('castT');if(e.textContent===txt)return;
+  e.textContent=txt;$('cast').classList.toggle('hot',!!hot);e.style.fontSize='17px';
+  const w=e.offsetWidth;if(w>G.capW)e.style.fontSize=Math.max(10,17*G.capW/w).toFixed(1)+'px';
+}
+/* 지금 화면에 보이는 속도와 순위만 읽는다. 정해진 결과(X, sorted)는 쓰지 않아서 미리 알려 주지 않는다 */
+function commentate(now,order,t){
+  const C=G.cast;if(G.phase==='count')return;
+  if(G.phase!=='race'){say('');return;}
+  if(!C.until){C.until=now+1500;C.from=now;C.p=0;say('🎙️ 출발했습니다!');}
+  const pick=(list,r,other)=>{const free=list.filter(x=>!C.used.has(x+r.lane));const l=(free.length?free:list)[Math.floor(rnd()*(free.length||list.length))];C.used.add(l+r.lane);
+    const f=nameForms(r.name);return l.replace(/\{(\w)\}/g,(_,k)=>k==='V'?subj(r.A.name):f[k]);};
+  let best=null;const offer=(p,make,hot)=>{if(!best||p>best.p)best={p,make,hot};};
+  // 특수 행동: 상태가 0.12초 이상 이어지면 한 번만 알린다
+  for(const r of G.racers){
+    const v=progress(r,t/r.T).vr,st=r.fin?'':v<-.05?'back':v<.15?'stop':v>(r.key==='sloth'||r.key==='turtle'?1.6:1.8)?'fast':'';
+    if(st!==r.st){r.st=st;r.stAt=t;r.told=false;}
+    const ls=LINES[r.key]&&LINES[r.key][st];
+    if(ls&&!r.told&&t-r.stAt>.12&&t-r.stAt<1)offer(2,()=>{r.told=true;return r.A.emoji+' '+pick(ls,r);});
+  }
+  if(order[0]!==C.lead){C.lead=order[0];C.leadAt=t;}
+  else if(C.lead!==C.leadTold&&t>3&&t-C.leadAt>.5&&!order[0].fin){const r=order[0];if(C.leadTold===undefined)C.leadTold=r;else offer(1,()=>{C.leadTold=r;return pick(['🏁 선두가 바뀝니다! {I} 1등!','🏁 {S} 선두로 나섭니다!'],r);});}
+  // 막판 응원: 커피(예선은 결승행) 경계에 있는 사람
+  const heat=G.cfg.kind==='heat',k=G.focus[G.focus.length-1],me=order[k-1];
+  if(!me.fin&&me.fr>G.FINC-G.W*.8){
+    const a=heat?order[k-2]:k===G.n?order[k-2]:me,b=heat||k===G.n?me:order[k],fa=nameForms(a.name),fb=nameForms(b.name);
+    if(!a.fin&&!b.fin&&Math.abs(a.fr-b.fr)<40+60*G.s&&!C.tight)offer(4,()=>{C.tight=true;return '🔥 '+(fa.ko&&fb.ko?`${fa.or} ${fb.or}!`:`${a.name} vs ${b.name}!`);},true);
+    else offer(3,()=>'📣 '+pick(heat?['{I} 힘내라!!','{I} 결승행 위기!','{I} 조금만 더!!','{I} 달려라!!']:k===G.n?['{I} 힘내라!!','{I} 커피 사기 직전!','{I} 조금만 더!!','{I} 달려라!!']:['{I} 지금 커피 자리!','{I} 이대로면 커피!',k===1?'{I} 살살 달려라!!':'{I} 힘내라!!','{I} 커피 사기 직전!'],me),true);
+  }
+  if(best&&(now>=C.until||(best.p>C.p&&now>=C.from+900))){C.p=best.p;C.from=now;C.until=now+2000;say(best.make(),best.hot);}
+  else if(now>=C.until+600)say('');
+}
+
 /* ---------- race ---------- */
 const svg=$('svg'),raceEl=$('race');
 let G={};
@@ -813,6 +876,7 @@ function makeShape(key){
 function insets(){const cs=getComputedStyle($('probe'));return{t:parseFloat(cs.paddingTop)||0,l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0};}
 /* 아이폰 홈 화면 앱은 세로일 때 innerHeight가 상태 표시줄 높이만큼 짧게 나와서, 그 차이면 실제 화면 높이를 쓴다 */
 function viewH(ins){const d=screen.height-innerHeight;return navigator.standalone&&innerHeight>innerWidth&&d>0&&d<=ins.t+2?screen.height:innerHeight;}
+const CAP=28; // 아래 자막 줄 높이. 경주 화면은 이만큼 위에서 끝나므로 자막이 동물을 가리지 않는다
 function applyRot(){
   const por=innerHeight>innerWidth,ins=insets(),vh=viewH(ins);
   raceEl.classList.toggle('rot',por);
@@ -820,8 +884,10 @@ function applyRot(){
   const W=por?vh:innerWidth,H=por?innerWidth:innerHeight;
   const e=por?{l:ins.t,r:ins.b,b:ins.l}:{l:ins.l,r:ins.r,b:ins.b};
   $('hud').style.left=(e.l+8)+'px';
-  $('fsOn').style.right=(e.r+10)+'px';$('fsOn').style.bottom=(e.b+10)+'px';
-  return{W,H,e,por};
+  const ch=CAP+e.b,pad=Math.max(e.l,e.r)+96,cs=$('cast').style;
+  cs.height=ch+'px';cs.padding=`0 ${pad}px ${e.b}px`;svg.style.height=(H-ch)+'px';
+  $('fsOn').style.right=(e.r+50)+'px';$('fsOn').style.bottom=e.b+'px';
+  return{W,H:H-ch,e:{l:e.l,r:e.r,b:0},por,capH:ch,capW:W-2*pad};
 }
 
 function runRace(cfg){
@@ -834,13 +900,13 @@ function runRace(cfg){
   if(cfg.kind==='single'){const k=coffee;decIdx=k<n?k-1:n-2;focus=[k];hl=i=>i+1===k?'cf':'';}
   else if(cfg.kind==='final'){decIdx=n-2;focus=[n];hl=i=>i+1===n?'cf':'';}
   else{const e=n-advCount(n);decIdx=e-1;focus=[e,e+1];hl=i=>i<e?'esc':'adv';}
-  G={cfg,n,racers,sorted,dec:sorted[decIdx],next:sorted[decIdx+1],focus,hl,simT:-3.4,ts:1,phase:'count',fin:0,last:performance.now(),parts:[],hudKey:'',cam:null,endAt:0};
+  G={cfg,n,racers,sorted,dec:sorted[decIdx],next:sorted[decIdx+1],focus,hl,simT:-3.4,ts:1,phase:'count',fin:0,last:performance.now(),parts:[],hudKey:'',cam:null,endAt:0,cast:{used:new Set(),until:0}};
   window.__G=G;
   G.layers={lanes:mk('g',{},svg),tags:mk('g',{},svg),anim:mk('g',{},svg),fx:mk('g',{},svg),photo:mk('g',{},svg),bar:mk('g',{},svg)};
   racers.forEach(r=>{r.g=mk('g',{},G.layers.anim);r.g.innerHTML=r.A.art;r.refs={_pf:0};r.g.querySelectorAll('[data-p]').forEach(e=>r.refs[e.dataset.p]=e);
     r.tag=mk('text',{'font-weight':800,fill:'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
   $('banner').classList.remove('on');$('slow').style.display='none';$('toast').style.display='none';hideCall();
-  layout();
+  layout();say('🎙️ 잠시 후 출발합니다!');
   requestAnimationFrame(loop);
 }
 
@@ -849,7 +915,7 @@ function layout(){
   const BAR=26,LH=(H-BAR-o.e.b)/G.n;
   const START=Math.max(64,o.e.l+50),L=Math.round(W*2.86);
   const sq=Math.max(8,Math.min(12,LH/5)),FINC=START+L,FIN=FINC-sq,WL=FINC+Math.max(140,W*.3);
-  Object.assign(G,{W,H,BAR,LH,START,FIN,FINC,sq,L,WL,s:clamp(LH/78,.5,1.25),por:o.por,eb:o.e.b,zA:undefined,zB:undefined});
+  Object.assign(G,{W,H,BAR,LH,START,FIN,FINC,sq,L,WL,s:clamp(LH/78,.5,1.25),por:o.por,eb:o.e.b,capH:o.capH,capW:o.capW,zA:undefined,zB:undefined});
   if(!G.cam)G.cam={x:W/2,y:H/2,z:1};G.camT={x:W/2,y:H/2,z:1};
   const ln=G.layers.lanes;ln.innerHTML='';
   mk('rect',{x:0,y:0,width:WL,height:H,fill:'#E8D3A6'},ln);
@@ -1062,7 +1128,7 @@ function fitZoom(r,z){while(z>1){const o=callRoom(r,z);if(Math.max(o.top,o.bot)>
 function showCall(r,msg,z){
   const el=$('call'),{top,bot}=callRoom(r,z);
   el.textContent=`${r.A.emoji} ${r.name} ${msg}`;
-  el.style.top=bot>=top?'auto':'10px';el.style.bottom=bot>=top?(G.eb+10)+'px':'auto';
+  el.style.top=bot>=top?'auto':'10px';el.style.bottom=bot>=top?(G.capH+10)+'px':'auto';
   el.style.display='flex';
 }
 function hideCall(){$('call').style.display='none';G.layers.tags.style.display='';}
@@ -1126,6 +1192,7 @@ function loop(now){
   G.layers.bar.setAttribute('opacity',f2(clamp(1-(c.z-1)*5,0,1)));
   updHud(order);
   G.racers.forEach(r=>placeTag(r,dtR,x0));
+  commentate(now,order,t);
   requestAnimationFrame(loop);
 }
 function showBanner(){
