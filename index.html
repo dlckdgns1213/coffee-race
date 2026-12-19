@@ -97,7 +97,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
 </div></section>
 
 <style>
-#race{position:fixed;inset:0;display:none;background:#E8D3A6;overflow:hidden;padding:0}
+#race{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;display:none;background:#E8D3A6;overflow:hidden;padding:0}
 #race.on{display:block}
 #svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;top:30px;left:calc(8px + env(safe-area-inset-left));background:rgba(255,255,255,.26);border-radius:12px;padding:5px;pointer-events:none;min-width:150px}
@@ -880,6 +880,7 @@ function commentate(now,order,t){
     const ls=LINES[r.key]&&LINES[r.key][st];
     if(ls&&!r.told&&t-r.stAt>.12&&t-r.stAt<1)offer(2,()=>{r.told=true;return r.A.emoji+' '+pick(ls,r);});
   }
+  for(const r of G.racers)if(r.hype&&!r.fin)offer(2.5,()=>{r.hype=false;return '📣 '+pick(['{N} 응원 폭발! 속도 업!!','{I} 응원받고 파워 충전!','함성이 터집니다! {S} 힘을 냅니다!'],r);});
   if(order[0]!==C.lead){C.lead=order[0];C.leadAt=t;}
   else if(C.lead!==C.leadTold&&t>3&&t-C.leadAt>.5&&!order[0].fin){const r=order[0];if(C.leadTold===undefined)C.leadTold=r;else offer(1,()=>{C.leadTold=r;return pick(['🏁 선두가 바뀝니다! {I} 1등!','🏁 {S} 선두로 나섭니다!'],r);});}
   // 막판 응원: 커피(예선은 결승행) 경계에 있는 사람
@@ -969,9 +970,9 @@ function runRace(cfg){
   if(cfg.kind==='single'){const k=coffee;decIdx=k<n?k-1:n-2;focus=[k];hl=i=>i+1===k?'cf':'';}
   else if(cfg.kind==='final'){decIdx=n-2;focus=[n];hl=i=>i+1===n?'cf':'';}
   else{const e=n-advCount(n);decIdx=e-1;focus=[e,e+1];hl=i=>i<e?'esc':'adv';}
-  G={cfg,n,racers,sorted,dec:sorted[decIdx],next:sorted[decIdx+1],focus,hl,simT:-3.4,ts:1,phase:'count',fin:0,last:performance.now(),parts:[],hudKey:'',cam:null,endAt:0,cast:{used:new Set(),until:0}};
+  G={cfg,n,racers,sorted,dec:sorted[decIdx],next:sorted[decIdx+1],focus,hl,simT:-3.4,ts:1,phase:'count',fin:0,last:performance.now(),parts:[],hudKey:'',cam:null,endAt:0,cast:{used:new Set(),until:0},cheers:[]};
   window.__G=G;
-  G.layers={lanes:mk('g',{},svg),tags:mk('g',{},svg),anim:mk('g',{},svg),fx:mk('g',{},svg),photo:mk('g',{},svg),bar:mk('g',{},svg)};
+  G.layers={lanes:mk('g',{},svg),tags:mk('g',{},svg),cheer:mk('g',{},svg),anim:mk('g',{},svg),fx:mk('g',{},svg),photo:mk('g',{},svg),bar:mk('g',{},svg)};
   racers.forEach(r=>{r.g=mk('g',{},G.layers.anim);r.g.innerHTML=r.A.art;r.refs={_pf:0};r.g.querySelectorAll('[data-p]').forEach(e=>r.refs[e.dataset.p]=e);
     r.tag=mk('text',{'font-weight':800,fill:'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
   $('banner').classList.remove('on');$('slow').style.display='none';$('toast').style.display='none';hideCall();
@@ -1154,6 +1155,30 @@ function fx(r,type,lx,ly,n,dir){
   }
 }
 
+/* ---------- 응원 탭: 레인을 누르면 파티클과 문구만 나온다. 속도, 자세, 완주 시각은 절대 바꾸지 않는다 ---------- */
+const CHEER=['❤️','🔥','💦','💪','✨'],BLUFF=['속도 업!','파워 충전!','힘이 난다!','가속 중!','버프 발동!'];
+raceEl.addEventListener('pointerdown',ev=>{
+  if(!G.cam||(G.phase!=='race'&&G.phase!=='count')||ev.target.closest('button'))return;
+  const y=G.por?raceEl.offsetHeight-ev.clientX:ev.clientY,z=G.cam.z,h=G.H/z,y0=clamp(G.cam.y-h/2,0,G.H-h);
+  if(y>G.H)return;const r=G.racers[Math.floor((y0+y/z-G.BAR)/G.LH)];if(r)cheerTap(r);
+});
+function cheerPop(r,txt,size,dy){
+  if(G.cheers.length>=48)G.cheers.shift().el.remove();
+  const x0=clamp(G.cam.x-G.W/G.cam.z/2,0,G.WL-G.W/G.cam.z),x=clamp(G.START+r.d-r.ext.bk*G.s-6-rnd()*26,x0+16,x0+G.W/G.cam.z-30);
+  const p={x,y:r.gy-dy,vx:-12-rnd()*34,vy:-18-rnd()*26,life:.85,max:.85};
+  p.el=mk('text',{x:f2(p.x),y:f2(p.y),'font-size':size,'font-weight':900,'text-anchor':'middle',fill:'#D7263D',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.cheer);p.el.textContent=txt;G.cheers.push(p);
+}
+function cheerTap(r){
+  r.taps=(r.taps||0)+1;
+  for(let i=0;i<2;i++)cheerPop(r,CHEER[Math.floor(rnd()*CHEER.length)],f2(clamp(G.LH*.26,11,18)),G.LH*(.12+rnd()*.3));
+  if(r.taps%8===0)cheerPop(r,BLUFF[Math.floor(rnd()*BLUFF.length)],f2(clamp(G.LH*.26,11,15)),G.LH*.45);
+  if(r.taps%25===0)r.hype=true;
+}
+function stepCheers(dt){
+  G.cheers=G.cheers.filter(p=>{p.life-=dt;if(p.life<=0){p.el.remove();return false;}p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.el.setAttribute('x',f2(p.x));p.el.setAttribute('y',f2(p.y));p.el.setAttribute('opacity',f2(Math.min(1,p.life/p.max*2)));return true;});
+}
+
 function updHud(order){
   const key=order.map(r=>r.lane+(r.fin?'f':'')).join(',');
   if(key===G.hudKey)return;G.hudKey=key;
@@ -1265,7 +1290,7 @@ function loop(now){
   G.layers.bar.setAttribute('opacity',f2(clamp(1-(c.z-1)*5,0,1)));
   updHud(order);
   G.racers.forEach(r=>placeTag(r,dtR,x0));
-  commentate(now,order,t);
+  commentate(now,order,t);stepCheers(dtR);
   requestAnimationFrame(loop);
 }
 function applyCam(){
@@ -1275,7 +1300,7 @@ function applyCam(){
 /* ---------- 판독 다시보기 ----------
    완주 시각 X와 속도 프로필이 그대로 남아 있어서 같은 장면을 다시 계산해 보여 준다. 순위(fin, rank, sorted)는 읽기만 한다 */
 function startReplay(back){
-  G.phase='replay';G.rp={t:G.dec.X-1.5,back,hold:false};G.parts.forEach(p=>p.el.remove());G.parts=[];
+  G.phase='replay';G.rp={t:G.dec.X-1.5,back,hold:false};G.parts.forEach(p=>p.el.remove());G.parts=[];G.cheers.forEach(p=>p.el.remove());G.cheers=[];
   G.layers.bar.style.display='none';G.layers.tags.style.display='';G.hudR=G.hudB=0;
   raceEl.classList.add('rp');$('banner').classList.remove('on');$('call').style.display='none';$('flash').style.opacity=0;
   show('race');const o=applyRot();if(Math.abs(G.W-o.W)>2||Math.abs(G.H-o.H)>2)layout();
