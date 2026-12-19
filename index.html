@@ -228,7 +228,7 @@ giraffe:{name:'기린',emoji:'🦒',col:'#F2B84B',step:48.8,nose:95,
   if(r._pf<.35&&f>=.35)c.fx('dirt',hx,-2,8);
   else if(f>.4&&f<.72&&rnd()<.25)c.fx('dirt',hx,-2,1);
  }},
-elephant:{name:'코끼리',emoji:'🐘',col:'#9AA5B1',step:72,nose:72,pad:2.3,
+elephant:{name:'코끼리',emoji:'🐘',col:'#9AA5B1',step:72,nose:72,
  lurch:f=>f<.3?0:f<.72?ease((f-.3)/.42):1,
  art:`<g data-p="root"><g data-p="eb">
   <path d="M-44,-6 Q-56,4 -54,18" fill="none" stroke="#7E8995" stroke-width="3" stroke-linecap="round"/><path d="M-54,16 L-57,24 L-51,23 Z" fill="#5E6873"/>
@@ -307,7 +307,7 @@ snake:{name:'뱀',emoji:'🐍',col:'#5DAA2F',step:60,nose:46,
   r.tg.setAttribute('opacity',Math.sin(c.t*13)>.2?1:0);
   if(r._pf<.65&&f>=.65)c.fx('dust',20,0,5);
  }},
-octopus:{name:'문어',emoji:'🐙',col:'#B565C9',step:70,nose:24,pad:3,
+octopus:{name:'문어',emoji:'🐙',col:'#B565C9',step:70,nose:24,
  lurch:f=>f<.3?0:f<.6?easeOut((f-.3)/.3):1,
  art:`<g data-p="rot">
   <path data-p="t0" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/><path data-p="t1" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/><path data-p="t2" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/><path data-p="t3" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/><path data-p="t4" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/><path data-p="t5" fill="none" stroke="#9B4FB0" stroke-width="6" stroke-linecap="round"/>
@@ -327,7 +327,7 @@ octopus:{name:'문어',emoji:'🐙',col:'#B565C9',step:70,nose:24,pad:3,
    r['t'+i].setAttribute('d',`M${f2(bx)},-26 Q${f2(bx+w)},${f2(-26+L*.55)} ${f2(bx+w2+(i-2.5)*2)},${f2(-26+L)}`);}
   if(r._pf<.3&&f>=.3)c.fx('ink',-30,-30,4);
  }},
-chicken:{name:'닭',emoji:'🐔',col:'#FBF8EF',step:14,nose:34,pad:1.5,
+chicken:{name:'닭',emoji:'🐔',col:'#FBF8EF',step:14,nose:34,
  lurch:f=>f,
  art:`<g data-p="flip"><g data-p="bod">
   <g data-p="l0"><path d="M-4,-18 L-4,0 M-4,0 L3,0 M-4,0 L-9,1" stroke="#E8902A" stroke-width="3" stroke-linecap="round" fill="none"/></g>
@@ -350,7 +350,7 @@ chicken:{name:'닭',emoji:'🐔',col:'#FBF8EF',step:14,nose:34,pad:1.5,
   tf(r.head,`translate(${f2(3*Math.sin(ph))},0)`);
   r.huh.setAttribute('opacity',1);r.huh.style.display=dir<0?'':'none';
  }},
-sloth:{name:'나무늘보',emoji:'🦥',col:'#9C7A54',step:40,nose:50,pad:1,
+sloth:{name:'나무늘보',emoji:'🦥',col:'#9C7A54',step:40,nose:50,
  lurch:f=>f<.6?0:ease((f-.6)/.4),
  art:`<g data-p="spd" style="display:none"><path d="M-44,-30 L-78,-30 M-46,-18 L-92,-18 M-44,-6 L-74,-6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".85"/></g>
  <g data-p="sb">
@@ -406,7 +406,7 @@ turtle:{name:'거북이',emoji:'🐢',col:'#4E8F3A',step:12,nose:47,
   tf(r.tb,`translate(0,${f2(-8*rk)}) rotate(${f2(-12*rk)} 0 -10)`);
   if(rk>.5&&rnd()<.6)c.fx('smoke',-66,-11-8*rk,1);
  }},
-rabbit:{name:'토끼',emoji:'🐰',col:'#F7F4EE',step:30,nose:38,pad:1,
+rabbit:{name:'토끼',emoji:'🐰',col:'#F7F4EE',step:30,nose:38,
  lurch:f=>f<.3?0:f<.8?ease((f-.3)/.5):1,
  art:`<g data-p="bd">
   <circle cx="-22" cy="-24" r="6.5" fill="#FFFFFF" stroke="#D8D2C6" stroke-width="1.2"/>
@@ -463,7 +463,7 @@ croc:{name:'악어',emoji:'🐊',col:'#5BA343',step:38,nose:66,
   tf(r.rl,`translate(0,${f2(-3*Math.abs(Math.sin(f*2*Math.PI)))}) translate(0,-14) scale(1,${f2(Math.max(.12,Math.abs(cy)))}) translate(0,14)`);
   if(Math.abs(cy)<.15&&rnd()<.3)c.fx('dust',-20,0,1,-1);
  }},
-dog:{name:'강아지',emoji:'🐶',col:'#D9A066',step:22,nose:44,pad:1,
+dog:{name:'강아지',emoji:'🐶',col:'#D9A066',step:22,nose:44,
  lurch:f=>f,
  art:`<g data-p="lift"><g data-p="flip"><g data-p="bd">
   <path data-p="tail" d="M-22,-30 Q-34,-44 -28,-52" stroke="#C8894E" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -498,7 +498,7 @@ dog:{name:'강아지',emoji:'🐶',col:'#D9A066',step:22,nose:44,pad:1,
   r.tg.style.display=zoom||spin?'':'none';r.mb.style.display=zoom?'':'none';r.ball.style.display=back?'':'none';
   if(zoom&&rnd()<.4)c.fx('dust',-20,0,1,-1);
  }},
-monkey:{name:'원숭이',emoji:'🐵',col:'#8B5A2B',step:34,nose:22,pad:2.5,
+monkey:{name:'원숭이',emoji:'🐵',col:'#8B5A2B',step:34,nose:22,
  lurch:f=>f<.15?0:f<.85?ease((f-.15)/.7):1,
  art:`<g data-p="sw">
   <line data-p="a1" stroke="#7A4A22" stroke-width="5" stroke-linecap="round"/>
@@ -527,7 +527,7 @@ monkey:{name:'원숭이',emoji:'🐵',col:'#8B5A2B',step:34,nose:22,pad:2.5,
   else{set(r.a1,-4,S,h1[0],h1[1]);set(r.a2,6,S,h2[0],h2[1]);r.tail.setAttribute('d',`M-8,${f2(S+28)} q-14,6 -10,18 q4,6 8,2`);tf(r.sw,'');}
   if(rnd()<.006)c.fx('peel',0,S+20,1);
  }},
-pig:{name:'돼지',emoji:'🐷',col:'#F5A9B8',step:18,nose:37,pad:1.3,
+pig:{name:'돼지',emoji:'🐷',col:'#F5A9B8',step:18,nose:37,
  lurch:f=>f,
  art:`<g data-p="flip"><g data-p="bd">
   <path d="M-26,-26 q-8,-4 -6,-10 q4,-3 6,2" stroke="#E58AA0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -572,7 +572,7 @@ kangaroo:{name:'캥거루',emoji:'🦘',col:'#C8874A',step:60,nose:30,
   tf(r.joey,`translate(${f2(jx)},${f2(jy-(f>=.8?0:0))})`);
   if(r._pf<.8&&f>=.8)c.fx('dust',0,0,4);
  }},
-panda:{name:'판다',emoji:'🐼',col:'#FAFAFA',step:20,nose:36,pad:1,
+panda:{name:'판다',emoji:'🐼',col:'#FAFAFA',step:20,nose:36,
  lurch:f=>f,
  art:`<g data-p="bm"><path d="M-18,-26 L-62,-2" stroke="#6BA34A" stroke-width="5" stroke-linecap="round"/><path d="M-30,-19.5 l2,3 M-44,-11.5 l2,3" stroke="#4E7F33" stroke-width="2"/><path d="M-60,-3 q-6,-6 -10,-2 M-56,-5 q-2,-8 -8,-8" stroke="#6BA34A" stroke-width="2" fill="none"/></g>
  <g data-p="bd">
@@ -595,7 +595,7 @@ panda:{name:'판다',emoji:'🐼',col:'#FAFAFA',step:20,nose:36,pad:1,
   tf(r.bm,`rotate(${f2(3*Math.sin(ph*2))} -18 -26)`);
   if(roll&&rnd()<.4)c.fx('dust',-20,0,1,-1);
  }},
-duck:{name:'오리',emoji:'🦆',col:'#FFFFFF',step:16,nose:33,pad:0,
+duck:{name:'오리',emoji:'🦆',col:'#FFFFFF',step:16,nose:33,
  lurch:f=>f,
  art:(()=>{const kid=i=>`<g data-p="k${i}"><ellipse cx="0" cy="-7" rx="7" ry="5.5" fill="#FFD84D"/><circle cx="5" cy="-13" r="4.5" fill="#FFD84D"/><path d="M9,-13 l4,1 l-4,2 z" fill="#F29E2E"/><circle cx="6" cy="-14" r="1" fill="#1D1D1D"/></g>`;
   return `${kid(0)}${kid(1)}${kid(2)}<g data-p="flip"><g data-p="bd">
@@ -750,23 +750,45 @@ function runFinal(){
 /* ---------- race ---------- */
 const svg=$('svg'),raceEl=$('race');
 let G={};
-/* 속도 프로필: 동물마다 '언제 빨라지고 멈추고 뒤로 가는지'를 정하고, 적분해서 진행도 g(u)를 만든다 */
+/* 속도 프로필: 동물마다 '언제 빨라지고 멈추고 뒤로 가는지'를 정하고, 적분해서 진행도 g(u)를 만든다.
+   행동 하나는 [속도, 길이] 묶음이다. 종류·횟수·시점·세기를 매판 새로 뽑는다. 완주 시각 X는 여기와 무관해서 당첨 확률은 늘 공평하다 */
+const irnd=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const ACTS={
+  giraffe:()=>({acts:[[irnd(1,3),[[2.4,.055]]],[irnd(0,2),[[.3,.022]]]]}),                                  // 성큼 질주, 두리번
+  elephant:()=>({base:u=>.65+.7*u,acts:[[irnd(1,2),[[.35,.025],[2.8,.05]]],[irnd(0,1),[[.2,.025]]]]}),       // 느린 출발, 돌진
+  frog:()=>({acts:[[irnd(1,3),[[.05,.025],[3,.02],[.3,.012],[3,.02]]],[irnd(0,1),[[.05,.03]]]]}),            // 멈칫 후 연속 점프
+  snake:()=>({acts:[[irnd(1,2),[[1.5,.025],[2.2,.025],[2.9,.03]]],[irnd(0,2),[[.25,.028]]]]}),               // 스르륵 가속
+  octopus:()=>({acts:[[irnd(1,3),[[.2,.02],[3.2,.035],[.6,.02]]]]}),                                        // 움찔 후 급가속
+  croc:()=>({base:()=>.8,acts:[[irnd(1,2),[[.1,.05],[3.5,.045]]],[irnd(0,1),[[2.4,.03]]]]}),                 // 잠복 후 급습
+  kangaroo:()=>({acts:[[irnd(1,3),[[2.7,.028],[.4,.016],[2.7,.028]]],[irnd(0,2),[[.1,.028]]]]}),             // 큰 점프, 숨 고르기
+  sloth:()=>({base:u=>.25+4.5*Math.pow(u,3.5),late:false,acts:[[irnd(0,2),[[3.2,.03]]],[irnd(0,2),[[.05,.03]]]]}), // 깜짝 각성, 졸음
+  turtle:()=>({base:()=>.55,acts:[[irnd(2,4),[[4,.033]]],[irnd(0,1),[[.1,.015],[4.4,.02]]]]}),               // 로켓, 불발 후 점화
+  chicken:()=>({acts:[[irnd(1,4),[[-1.3,.023]]],[irnd(0,2),[[2.4,.03]]]]}),                                 // 뒤로 깜짝, 푸드덕
+  rabbit:()=>({base2:1.25,acts:[[[0,1,1,1,2][irnd(0,4)],[[0,.09],[2.9,.06]]],[irnd(0,2),[[2.5,.022]]]]}),    // 낮잠 0~2번, 깡총 질주
+  dog:()=>({acts:[[irnd(1,2),[[0,.042],[2.9,.045]]],[irnd(0,2),[[-1.6,.025],[2.5,.04]]]]}),                  // 꼬리잡기, 공 줍기
+  monkey:()=>({acts:[[irnd(1,4),[[2.6,.038]]],[irnd(0,2),[[.2,.022]]]]}),                                   // 줄타기, 한눈팔기
+  pig:()=>({base2:1.2,acts:[[irnd(1,2),[[-1.8,.03],[0,.05],[2.9,.06]]],[irnd(0,1),[[2.8,.035]]]]}),          // 사과 먹기, 구르기
+  panda:()=>({acts:[[irnd(1,3),[[0,.03],[2.8,.045]]],[irnd(0,1),[[2.8,.03]]]]}),                            // 넘어졌다 구르기
+  duck:()=>({acts:[[irnd(1,3),[[-1.1,.028],[2.1,.032]]],[irnd(0,2),[[2.4,.025]]]]}),                        // 새끼 챙기기, 종종 질주
+};
 function makeShape(key){
-  const nz=[0,1,2].map(j=>({a:(.12-.03*j)*(rnd()*2-1),f:j+1+rnd(),p:rnd()*6.28}));
-  let base=u=>1+nz.reduce((s,z)=>s+z.a*Math.sin(2*Math.PI*z.f*u+z.p),0);
-  const ev=[];let cur=.1+rnd()*.08;
-  const add=(v,w)=>{ev.push({c:cur,w,v});cur+=w;};
-  const gap=g=>{cur+=g;};
-  const slot=(lo,hi)=>{cur=Math.max(cur,lo+rnd()*(hi-lo));};
-  if(key==='sloth')base=u=>.25+4.5*Math.pow(u,3.5);
-  else if(key==='turtle'){base=()=>.55;for(let i=0;i<3;i++){slot(.12+.27*i,.3+.27*i);add(4,.035);}}
-  else if(key==='chicken'){const n=2+Math.floor(rnd()*2);for(let i=0;i<n;i++){slot(.15+.65*i/n,.15+.65*(i+.7)/n);add(-1.3,.025);}}
-  else if(key==='rabbit'){const b=base;base=u=>1.25*b(u);slot(.35,.55);add(0,.13);add(2.8,.07);}
-  else if(key==='dog'){slot(.15,.3);add(0,.045);add(2.7,.05);slot(.5,.68);add(-1.6,.025);add(2.4,.04);}
-  else if(key==='pig'){const b=base;base=u=>1.2*b(u);slot(.3,.55);add(-1.8,.035);add(0,.06);add(2.9,.07);}
-  else if(key==='duck'){slot(.2,.35);add(-1.1,.03);add(1.9,.03);slot(.55,.7);add(-1.1,.03);add(1.9,.03);}
-  else if(key==='panda'){slot(.2,.35);add(0,.03);add(2.6,.05);slot(.55,.7);add(0,.03);add(2.6,.05);}
-  else if(key==='monkey'){slot(.25,.4);add(2.3,.04);slot(.6,.75);add(2.3,.04);}
+  const nz=[0,1,2].map(j=>({a:(.15-.035*j)*(rnd()*2-1),f:j+1+rnd(),p:rnd()*6.28}));
+  const A=ACTS[key]?ACTS[key]():{acts:[]},wob=u=>1+nz.reduce((s,z)=>s+z.a*Math.sin(2*Math.PI*z.f*u+z.p),0);
+  const base=A.base?u=>A.base(u)*(1+(wob(u)-1)*.5):u=>(A.base2||1)*wob(u);
+  let list=[];
+  for(const [n,act] of A.acts)for(let i=0;i<n;i++)list.push(act);
+  if(rnd()<.35)list.push([[.4,.016]]);                 // 공통: 삐끗
+  if(rnd()<.35)list.push([[2.4,.022]]);                // 공통: 반짝 질주
+  // 세기와 길이를 매번 조금씩 다르게 (멈춤·느림은 그대로 두어 모습이 바뀌지 않게)
+  list=shuffle(list.map(act=>{const k=.75+rnd()*.5;return act.map(([v,w])=>({v:Math.abs(v)>1?v*(1+rnd()*.25):v,w:w*k}));}));
+  let last=null;const e=rnd();
+  if(A.late!==false){if(e<.3)last={v:2.3+rnd()*.7,w:.04+rnd()*.03};else if(e<.42)last={v:.45,w:.04};}   // 공통: 막판 스퍼트 / 지침
+  // 겹치지 않게: 남는 길이를 무작위로 나눠 행동 사이 간격으로 쓴다
+  const lo=.07,hi=last?.95-last.w-.015:.94,MIN=.012;let sum=list.flat().reduce((x,o)=>x+o.w,0);
+  const room=hi-lo-MIN*list.length,fit=Math.min(1,room*.85/(sum||1));sum*=fit;
+  const cuts=list.map(()=>rnd()*(room-sum)).sort((x,y)=>x-y),ev=[];let cur=lo,pc=0;
+  list.forEach((act,i)=>{cur+=cuts[i]-pc;pc=cuts[i];for(const o of act){ev.push({c:cur,w:o.w*fit,v:o.v});cur+=o.w*fit;}cur+=MIN;});
+  if(last)ev.push({c:.95-last.w,w:last.w,v:last.v});
   const E=.006,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),pul=(u,c,w)=>sm((u-c)/E+.5)*(1-sm((u-c-w)/E+.5));
   const sp=u=>{let v=base(u);for(const e of ev){const p=pul(u,e.c,e.w);if(p>0)v=v*(1-p)+e.v*p;}return v;};
   const M=4000,tb=new Float64Array(M+1);let prev=sp(0);
@@ -811,7 +833,7 @@ function runRace(cfg){
 function layout(){
   const o=applyRot(),W=o.W,H=o.H;
   const BAR=26,LH=(H-BAR-o.e.b)/G.n;
-  const START=Math.max(64,o.e.l+50),L=Math.round(W*2.2);
+  const START=Math.max(64,o.e.l+50),L=Math.round(W*2.86);
   const sq=Math.max(8,Math.min(12,LH/5)),FINC=START+L,FIN=FINC-sq,WL=FINC+Math.max(140,W*.3);
   Object.assign(G,{W,H,BAR,LH,START,FIN,FINC,sq,L,WL,s:clamp(LH/78,.5,1.25),por:o.por,eb:o.e.b});
   if(!G.cam)G.cam={x:W/2,y:H/2,z:1};G.camT={x:W/2,y:H/2,z:1};
@@ -851,13 +873,116 @@ function place(r,u,live){
   const pf=r.refs._pf;
   r.A.pose(r.refs,ph,{t:u*r.X,vr:p.vr,n,ceil:-(G.LH-5)/G.s,fx:live?(type,lx,ly,k,dir)=>fx(r,type,lx,ly,k,dir):NOFX});
   r.refs._pf=live?ph:pf;
+  if(live&&p.vr>1.9&&rnd()<.3)fx(r,'dust',r.A.nose*-.4,0,1,-1); // 질주 먼지 (파티클이라 판정과 무관)
 }
-function front(r){const bb=r.g.getBBox();return r.cx+G.s*(bb.x+bb.width+(r.A.pad||0));}
+/* 판정용 오른쪽 끝: getBBox는 회전한 부품의 빈 모서리까지 세므로, 회전·선 두께를 반영해 실제로 칠해지는 끝을 직접 계산한다.
+   지원: g circle ellipse rect line path(M L H V C S Q T Z) text, transform은 translate/rotate/scale. display:none과 opacity 0은 제외 */
+const NUM=/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+function parseTf(str){
+  let m=[1,0,0,1,0,0];
+  for(const [,fn,arg] of (str||'').matchAll(/(\w+)\(([^)]*)\)/g)){
+    const v=arg.match(NUM).map(Number);let t;
+    if(fn==='translate')t=[1,0,0,1,v[0],v[1]||0];
+    else if(fn==='scale')t=[v[0],0,0,v.length>1?v[1]:v[0],0,0];
+    else if(fn==='rotate'){const c=Math.cos(v[0]*R),n=Math.sin(v[0]*R),x=v[1]||0,y=v[2]||0;t=[c,n,-n,c,x-c*x+n*y,y-n*x-c*y];}
+    else throw new Error('판정에서 지원하지 않는 transform: '+fn);
+    m=[m[0]*t[0]+m[2]*t[1],m[1]*t[0]+m[3]*t[1],m[0]*t[2]+m[2]*t[3],m[1]*t[2]+m[3]*t[3],m[0]*t[4]+m[2]*t[5]+m[4],m[1]*t[4]+m[3]*t[5]+m[5]];
+  }
+  return m;
+}
+function parsePath(d){
+  const subs=[];let cur=null,x=0,y=0,sx=0,sy=0,qx=0,qy=0,last='';
+  const to=(a,b)=>{if(!cur){cur={p:[[x,y]],z:false};subs.push(cur);}cur.p.push([a,b]);x=a;y=b;};
+  const curve=(x1,y1,x2,y2,a,b)=>{const u=x,v=y;for(let i=1;i<=14;i++){const t=i/14,k=1-t;to(k*k*k*u+3*k*k*t*x1+3*k*t*t*x2+t*t*t*a,k*k*k*v+3*k*k*t*y1+3*k*t*t*y2+t*t*t*b);}};
+  const quad=(x1,y1,a,b)=>curve(x+(x1-x)*2/3,y+(y1-y)*2/3,a+(x1-a)*2/3,b+(y1-b)*2/3,a,b);
+  const LEN={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2};
+  for(const [,c0,arg] of d.matchAll(/([a-z])([^a-df-z]*)/gi)){
+    let C=c0.toUpperCase();const rel=c0!==C,v=(arg.match(NUM)||[]).map(Number);
+    if(C==='Z'){if(cur){cur.z=true;cur=null;}x=sx;y=sy;last='Z';continue;}
+    const n=LEN[C];if(!n)throw new Error('판정에서 지원하지 않는 path 명령: '+c0);
+    for(let i=0;i+n<=v.length;i+=n){
+      const X=k=>v[i+k]+(rel?x:0),Y=k=>v[i+k]+(rel?y:0);
+      if(C==='M'){x=X(0);y=Y(1);sx=x;sy=y;cur={p:[[x,y]],z:false};subs.push(cur);C='L';last='M';continue;}
+      if(C==='L')to(X(0),Y(1));
+      else if(C==='H')to(X(0),y);
+      else if(C==='V')to(x,Y(0));
+      else if(C==='Q'||C==='T'){const t=C==='T',a=t?(last==='Q'?2*x-qx:x):X(0),b=t?(last==='Q'?2*y-qy:y):Y(1),e=X(t?0:2),f=Y(t?1:3);quad(a,b,e,f);qx=a;qy=b;last='Q';continue;}
+      else{const t=C==='S',a=t?(last==='C'?2*x-qx:x):X(0),b=t?(last==='C'?2*y-qy:y):Y(1),o=t?0:2,g=X(o),h=Y(o+1),e=X(o+2),f=Y(o+3);curve(a,b,g,h,e,f);qx=g;qy=h;last='C';continue;}
+      last=C;
+    }
+  }
+  return subs;
+}
+function shapeTree(el,inh){
+  const at=k=>el.getAttribute(k)??inh[k],st={};
+  for(const k of ['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin'])st[k]=at(k);
+  const hw=st.stroke&&st.stroke!=='none'?(st['stroke-width']===undefined?1:+st['stroke-width'])/2:0;
+  return{el,tag:el.tagName.toLowerCase(),fill:st.fill!=='none',hw,cap:st['stroke-linecap']==='round',join:st['stroke-linejoin']==='round',tfs:null,m:null,ds:null,pts:null,kids:[...el.children].map(c=>shapeTree(c,st))};
+}
+/* 꺾은선의 오른쪽 끝. (a,c)는 x' = a*x + c*y 의 계수 */
+function polyMax(p,closed,nd,a,c){
+  let best=-Infinity;const n=p.length,hw=nd.hw,len=Math.hypot(a,c);
+  for(let i=0;i<n;i++){const v=a*p[i][0]+c*p[i][1];if(v>best)best=v;}
+  if(!hw)return best;
+  if(nd.cap&&nd.join)return best+hw*len;
+  if(!nd.fill)best=-Infinity;
+  const q=[];for(const k of p)if(!q.length||Math.hypot(k[0]-q[q.length-1][0],k[1]-q[q.length-1][1])>1e-6)q.push(k);
+  if(closed&&q.length>1&&Math.hypot(q[0][0]-q[q.length-1][0],q[0][1]-q[q.length-1][1])<1e-6)q.pop();
+  const m=q.length,segs=closed?m:m-1,dir=[];
+  for(let i=0;i<segs;i++){const A=q[i],B=q[(i+1)%m],l=Math.hypot(B[0]-A[0],B[1]-A[1]),dx=(B[0]-A[0])/l,dy=(B[1]-A[1])/l,o=hw*Math.abs(c*dx-a*dy);dir.push([dx,dy]);
+    best=Math.max(best,a*A[0]+c*A[1]+o,a*B[0]+c*B[1]+o);}
+  if(!closed&&nd.cap)for(const e of [q[0],q[m-1]])best=Math.max(best,a*e[0]+c*e[1]+hw*len);
+  for(let i=closed?0:1;i<(closed?m:m-1);i++){
+    const v=a*q[i][0]+c*q[i][1];if(nd.join){best=Math.max(best,v+hw*len);continue;}
+    const d0=dir[(i-1+segs)%segs],d1=dir[i],dot=d0[0]*d1[0]+d0[1]*d1[1],sn=Math.sqrt(Math.max(0,(1+dot)/2));
+    if(sn>.25){const tx=d0[0]-d1[0],ty=d0[1]-d1[1],l=Math.hypot(tx,ty);if(l>1e-6)best=Math.max(best,v+hw/sn*(a*tx+c*ty)/l);}
+  }
+  return best;
+}
+function paintMax(nd,a,c,e){
+  const el=nd.el;if(el.style.display==='none')return -Infinity;
+  const op=el.getAttribute('opacity');if(op!==null&&+op===0)return -Infinity;
+  const ts=el.getAttribute('transform')||'';
+  if(ts!==nd.tfs){nd.tfs=ts;nd.m=parseTf(ts);}
+  const m=nd.m;e+=a*m[4]+c*m[5];[a,c]=[a*m[0]+c*m[1],a*m[2]+c*m[3]];
+  if(nd.tag==='g'){let b=-Infinity;for(const k of nd.kids){const v=paintMax(k,a,c,e);if(v>b)b=v;}return b;}
+  const g=k=>+el.getAttribute(k)||0,hw=nd.hw,len=Math.hypot(a,c);
+  if(nd.tag==='text'){const b=el.getBBox();return e+Math.max(a*b.x,a*(b.x+b.width))+Math.max(c*b.y,c*(b.y+b.height));}
+  if(!nd.fill&&!hw)return -Infinity;
+  if(nd.tag==='circle'){const r=g('r');return r?e+a*g('cx')+c*g('cy')+(r+hw)*len:-Infinity;}
+  if(nd.tag==='ellipse'){const x=g('rx'),y=g('ry');return x&&y?e+a*g('cx')+c*g('cy')+Math.hypot(a*x,c*y)+hw*len:-Infinity;}
+  if(nd.tag==='rect'){
+    const w=g('width'),h=g('height'),rx=Math.min(w/2,g('rx')||g('ry')),ry=Math.min(h/2,g('ry')||g('rx')),rd=rx>0&&ry>0,o=rd?0:hw;
+    return e+a*(g('x')+w/2)+c*(g('y')+h/2)+Math.abs(a)*(w/2-(rd?rx:0)+o)+Math.abs(c)*(h/2-(rd?ry:0)+o)+(rd?Math.hypot(a*rx,c*ry)+hw*len:0);}
+  if(nd.tag==='line'){
+    const x1=g('x1'),y1=g('y1'),x2=g('x2'),y2=g('y2'),l=Math.hypot(x2-x1,y2-y1),v=Math.max(a*x1+c*y1,a*x2+c*y2);
+    if(!hw)return -Infinity;if(nd.cap)return e+v+hw*len;
+    return l?e+v+hw*Math.abs(c*(x2-x1)-a*(y2-y1))/l:-Infinity;}
+  if(nd.tag==='path'){
+    const d=el.getAttribute('d')||'';if(d!==nd.ds){nd.ds=d;nd.pts=parsePath(d);}
+    let b=-Infinity;for(const s of nd.pts){if(s.p.length<2)continue;const v=polyMax(s.p,s.z,nd,a,c);if(v>b)b=v;}return e+b;}
+  throw new Error('판정에서 지원하지 않는 도형: '+nd.tag);
+}
+function front(r){
+  if(!r.tree)r.tree=[...r.g.children].map(c=>shapeTree(c,{}));
+  let b=-Infinity;for(const t of r.tree){const v=paintMax(t,1,0,0);if(v>b)b=v;}
+  return r.cx+G.s*b;
+}
 /* 동물마다 결승선 가운데에 처음 닿는 진행도 u*를 찾고, 닿는 시각이 X가 되게 T를 맞춘다 (X는 모두 같은 분포 → 공평) */
 function calibrate(){
   G.racers.forEach(r=>{
-    const st=.001;let hit=1.6;
-    for(let u=.7;u<=1.6;u+=st){place(r,u,false);if(front(r)>=G.FINC){let lo=u-st,hi=u;for(let i=0;i<16;i++){const m=(lo+hi)/2;place(r,m,false);if(front(r)>=G.FINC)hi=m;else lo=m;}hit=hi;break;}}
+    /* 멀 때는 성기게, 결승선 근처에서는 촘촘히 찾아서 잠깐 닿았다 떨어지는 순간도 놓치지 않는다 */
+    const far=.001,near=.0001,gapAt=u=>{place(r,u,false);return G.FINC-front(r);};
+    let hit=1.6,u=.7,st=far,nearTo=0;
+    while(u<=1.6){
+      const gap=gapAt(u);
+      if(gap<=0){
+        if(st===far){nearTo=u;u+=near-far;st=near;continue;}
+        let lo=u-st,hi=u;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(gapAt(m)<=0)hi=m;else lo=m;}
+        hit=hi;break;
+      }
+      st=u<nearTo||gap<Math.max(26,20*G.s)?near:far;u+=st;
+    }
     r.ustar=hit;r.T=r.X/hit;
   });
   G.racers.forEach(r=>{place(r,Math.max(0,G.simT)/r.T,false);r.fr=front(r);});
