@@ -43,6 +43,11 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
   <h1>동물 커피 레이스</h1>
   <p class="sub">동물을 고르고, 커피 살 등수를 정하고, 달려라!</p>
   <div class="card">
+    <h2>어떤 모드로 할까요?</h2>
+    <div class="grid" id="modeGrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+    <p class="tip" id="modeTip"></p>
+  </div>
+  <div class="card">
     <h2>몇 명이 참가하나요?</h2>
     <div class="grid" id="countGrid"></div>
   </div>
@@ -59,9 +64,9 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
 </style>
 <section class="screen" id="s2"><div class="wrap">
   <h1>참가자 등록</h1>
-  <p class="sub">이름을 적고 동물을 고르세요. 🎲 랜덤은 남은 동물 중에서 뽑아요.</p>
+  <p class="sub" id="regSub"></p>
   <div class="card">
-    <h2>이름과 동물</h2>
+    <h2 id="regH"></h2>
     <div id="players"></div>
     <p class="err" id="nameErr"></p>
   </div>
@@ -70,8 +75,8 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
     <div class="grid" id="rankGrid"></div>
   </div>
   <div class="card" id="tourNote" style="display:none">
-    <h2>☕ 9명 이상은 꼴찌가 삽니다</h2>
-    <p style="margin:0;color:#8A6A3A;font-size:15px">무작위로 A조, B조를 나눠 예선을 하고, 각 조 하위권끼리 결승을 달려요. 결승 꼴찌가 커피 당첨!</p>
+    <h2 id="tourH"></h2>
+    <p id="tourP" style="margin:0;word-break:keep-all;color:#8A6A3A;font-size:15px"></p>
   </div>
   <button class="btn" id="toS3">출발 준비</button>
   <button class="btn ghost" id="backS1">뒤로</button>
@@ -85,7 +90,7 @@ h1{font-size:30px;line-height:1.1;margin:10px 0 6px;text-align:center}
 .lu .an{font-size:15px;color:#8A6A3A;flex:none}
 .lu.spin .em{animation:wob .12s infinite alternate}
 @keyframes wob{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
-.tip{font-size:14px;color:#8A6A3A;text-align:center;margin:10px 0 0}
+.tip{word-break:keep-all;font-size:14px;color:#8A6A3A;text-align:center;margin:10px 0 0}
 </style>
 <section class="screen" id="s3"><div class="wrap">
   <h1>출전 동물</h1>
@@ -635,15 +640,20 @@ duck:{name:'오리',emoji:'🦆',col:'#FFFFFF',step:16,nose:33,
 const KEYS=Object.keys(ANIMALS);
 
 /* ---------- setup state ---------- */
-let N=4,coffee=4,players=[],mystery=false;
-try{const s=JSON.parse(localStorage.getItem('coffeeRace')||'null');if(s){N=clamp(s.N||4,2,16);coffee=s.coffee||N;mystery=!!s.mystery;players=s.players||[];}}catch(e){}
-function save(){try{localStorage.setItem('coffeeRace',JSON.stringify({N,coffee,players,mystery}))}catch(e){}}
+let N=4,coffee=4,players=[],mystery=false,duo=false;
+const DUO_MAX=8; // 1인 2마리 모드: 동물 16종이라 8명까지
+const isTour=()=>duo||N>8,unit=()=>duo?'마리':'명';
+try{const s=JSON.parse(localStorage.getItem('coffeeRace')||'null');if(s){N=clamp(s.N||4,2,16);coffee=s.coffee||N;mystery=!!s.mystery;duo=!!s.duo&&N<=DUO_MAX;players=s.players||[];}}catch(e){}
+function save(){try{localStorage.setItem('coffeeRace',JSON.stringify({N,coffee,players,mystery,duo}))}catch(e){}}
 function show(id){document.querySelectorAll('.screen,#race').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
 const rankName=(k,n)=>k===n?'꼴찌':k+'등';
 
 function renderCount(){
-  $('countGrid').innerHTML=Array.from({length:15},(_,i)=>i+2).map(n=>`<button class="chip${n===N?' sel':''}" data-n="${n}">${n}명</button>`).join('');
+  $('modeGrid').innerHTML=[['일반',0],['1인 2마리',1]].map(([t,d])=>`<button class="chip${!!d===duo?' sel':''}" data-duo="${d}">${t}</button>`).join('');
+  $('modeTip').textContent=duo?'한 사람이 2마리! 예선과 결승을 거쳐 꼴찌 동물의 주인이 커피':'한 사람이 1마리. 9명부터 예선과 결승을 해요';
+  $('countGrid').innerHTML=Array.from({length:(duo?DUO_MAX:16)-1},(_,i)=>i+2).map(n=>`<button class="chip${n===N?' sel':''}" data-n="${n}">${n}명</button>`).join('');
 }
+$('modeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(!b)return;duo=b.dataset.duo==='1';if(duo)N=Math.min(N,DUO_MAX);renderCount();});
 $('countGrid').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;N=+b.dataset.n;renderCount();});
 renderCount();
 
@@ -665,7 +675,7 @@ function renderPlayers(){
   const box=$('players');box.innerHTML='';
   players.forEach((p,i)=>{
     const row=document.createElement('div');row.className='prow';
-    row.innerHTML=`<span class="no">${i+1}</span><input id="pn${i}" maxlength="10" placeholder="이름" autocomplete="off"><select id="pa${i}"></select>`;
+    row.innerHTML=`<span class="no">${i+1}</span><input id="pn${i}" maxlength="10" placeholder="이름" autocomplete="off"><select id="pa${i}"${duo?' style="display:none"':''}></select>`;
     box.appendChild(row);
     const inp=row.querySelector('input');inp.value=p.name;
     inp.addEventListener('input',()=>{p.name=inp.value;inp.classList.remove('bad');if(dupShown)clearDup();$('nameErr').textContent='';});
@@ -673,7 +683,11 @@ function renderPlayers(){
     row.querySelector('select').addEventListener('change',e=>{p.pick=e.target.value;refreshSelects();});
   });
   refreshSelects();
-  const tour=N>8;
+  const tour=isTour();
+  $('regH').textContent=duo?'이름':'이름과 동물';
+  $('regSub').textContent=duo?'이름만 적으세요. 동물은 2마리씩 자동으로 뽑아요.':'이름을 적고 동물을 고르세요. 🎲 랜덤은 남은 동물 중에서 뽑아요.';
+  $('tourH').textContent=duo?'☕ 꼴찌 동물의 주인이 삽니다':'☕ 9명 이상은 꼴찌가 삽니다';
+  $('tourP').textContent=duo?'"창훈"이라고 적으면 창훈1, 창훈2가 출전해요. A조, B조는 완전 랜덤! 두 마리 모두 예선에서 탈출하면 커피 면제예요.':'무작위로 A조, B조를 나눠 예선을 하고, 각 조 하위권끼리 결승을 달려요. 결승 꼴찌가 커피 당첨!';
   $('rankCard').style.display=tour?'none':'';$('tourNote').style.display=tour?'':'none';
   if(coffee>N)coffee=N;
   renderRanks();
@@ -705,17 +719,20 @@ $('toS3').onclick=()=>{
   save();prepareLineup();
 };
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* 1인 2마리: 같은 주인의 동물은 이름표 색이 같다 */
+const OWN_COL=['#B71C1C','#0D47A1','#1B5E20','#6A1B9A','#BF4300','#00626B','#AD1457','#37474F'];
+function duoLineup(names){const ks=shuffle(KEYS.slice());return names.flatMap((n,i)=>[1,2].map(k=>({name:n+k,owner:n,col:OWN_COL[i],key:ks.pop(),random:true})));}
 function prepareLineup(){
   const chosen=new Set(players.filter(p=>p.pick!=='random').map(p=>p.pick));
   const rest=shuffle(KEYS.filter(k=>!chosen.has(k)));
-  lineup=players.map(p=>({name:p.name,key:p.pick==='random'?rest.shift():p.pick,random:p.pick==='random'}));
-  $('coffeeInfo').textContent=N>8?'☕ 예선 → 결승, 결승 꼴찌가 커피를 삽니다':mystery?'❓ 커피 살 등수는 경주 막판에 공개됩니다':`☕ ${rankName(coffee,N)}가 커피를 삽니다`;
-  $('startRace').textContent=N>8?'🎲 조 추첨':'🏁 경주 시작';
+  lineup=duo?duoLineup(players.map(p=>p.name)):players.map(p=>({name:p.name,key:p.pick==='random'?rest.shift():p.pick,random:p.pick==='random'}));
+  $('coffeeInfo').textContent=duo?'☕ 예선 → 결승, 꼴찌 동물의 주인이 커피를 삽니다':N>8?'☕ 예선 → 결승, 결승 꼴찌가 커피를 삽니다':mystery?'❓ 커피 살 등수는 경주 막판에 공개됩니다':`☕ ${rankName(coffee,N)}가 커피를 삽니다`;
+  $('startRace').textContent=isTour()?'🎲 조 추첨':'🏁 경주 시작';
   const box=$('lineup');box.innerHTML='';
   lineup.forEach(l=>{
     const d=document.createElement('div');d.className='lu'+(l.random?' spin':'');
     d.innerHTML='<span class="em"></span><span class="nm"></span><span class="an"></span>';
-    d.querySelector('.nm').textContent=l.name;
+    d.querySelector('.nm').textContent=l.name;d.querySelector('.nm').style.color=l.col||'';
     box.appendChild(d);l.row=d;
     if(!l.random){d.querySelector('.em').textContent=ANIMALS[l.key].emoji;d.querySelector('.an').textContent=ANIMALS[l.key].name;}
     else{d.querySelector('.an').textContent='🎲 뽑는 중';}
@@ -728,7 +745,7 @@ function prepareLineup(){
   function spin(now){
     let done=true;
     rnds.forEach((l,i)=>{
-      const stopAt=700+i*280;
+      const stopAt=700+i*(duo?150:280);
       if(now-t0<stopAt){done=false;l.row.querySelector('.em').textContent=pool[Math.floor(rnd()*pool.length)];}
       else if(l.row.classList.contains('spin')){l.row.classList.remove('spin');l.row.querySelector('.em').textContent=ANIMALS[l.key].emoji;l.row.querySelector('.an').textContent=ANIMALS[l.key].name;}
     });
@@ -742,19 +759,22 @@ let TOUR=null;
 const advCount=n=>Math.ceil(n/2);
 function makeGroups(list){const s=shuffle(list.slice()),a=Math.ceil(s.length/2);return[s.slice(0,a),s.slice(a)];}
 function giHtml(l,cls,tag){return `<div class="gi ${cls||''}"><span class="em">${ANIMALS[l.key].emoji}</span><span class="nm"></span>${tag?`<span class="tag">${tag}</span>`:''}</div>`;}
-function fillNames(box,list){box.querySelectorAll('.gi .nm').forEach((e,i)=>e.textContent=list[i].name);}
+function fillNames(box,list){box.querySelectorAll('.gi .nm').forEach((e,i)=>{e.textContent=list[i].name;e.style.color=list[i].col||'';});}
 function brScreen(title,sub,cards,btn,go){
   $('brTitle').textContent=title;$('brSub').textContent=sub;
   const body=$('brBody');body.innerHTML='';
   cards.forEach(c=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<p class="gt">${c.t}</p><div class="grp">${c.items.map(x=>giHtml(x.l,x.cls,x.tag)).join('')}</div>`;fillNames(d,c.items.map(x=>x.l));body.appendChild(d);});
+  const free=duo?freeOwners():[];if(free.length){const p=document.createElement('p');p.className='card';p.id='freeNote';p.style.cssText='font-weight:800;text-align:center;color:#2E6B1F';p.textContent='🎉 커피 면제: '+free.join(', ');body.prepend(p);}
   $('brGo').textContent=btn;$('brGo').onclick=go;$('brReplay').style.display='none';show('s4');
 }
+/* 1인 2마리: 두 마리 모두 예선에서 탈출한 사람 */
+const freeOwners=()=>{const c={};TOUR.esc.forEach(l=>c[l.owner]=(c[l.owner]||0)+1);return Object.keys(c).filter(o=>c[o]===2);};
 const drawRank=n=>1+Math.floor(rnd()*n); // 미스터리 등수: 모든 등수가 같은 확률
 function beginGame(){
-  if(N<=8){const k=mystery?drawRank(N):coffee;runRace({kind:'single',k,secret:mystery,entries:lineup,done:sorted=>finalResult(sorted,null,k)});return;}
+  if(!isTour()){const k=mystery?drawRank(N):coffee;runRace({kind:'single',k,secret:mystery,entries:lineup,done:sorted=>finalResult(sorted,null,k)});return;}
   const [A,B]=makeGroups(lineup);TOUR={A,B,advA:[],advB:[],esc:[]};
-  brScreen('조 추첨 결과',`각 조 하위 ${advCount(A.length)}명 · ${advCount(B.length)}명이 결승에 올라가요`,
-    [{t:`A조 (${A.length}명)`,items:A.map(l=>({l}))},{t:`B조 (${B.length}명)`,items:B.map(l=>({l}))}],
+  brScreen('조 추첨 결과',`A조 하위 ${advCount(A.length)}${unit()}, B조 하위 ${advCount(B.length)}${duo?'마리가':'명이'} 결승에 올라가요`,
+    [{t:`A조 (${A.length}${unit()})`,items:A.map(l=>({l}))},{t:`B조 (${B.length}${unit()})`,items:B.map(l=>({l}))}],
     '🏁 A조 예선 시작',()=>runHeat('A'));
 }
 function runHeat(g){
@@ -763,7 +783,7 @@ function runHeat(g){
     const n=sorted.length,e=n-advCount(n),esc=sorted.slice(0,e),adv=sorted.slice(e);
     TOUR['adv'+g]=adv.map(r=>r.src);TOUR.esc.push(...esc.map(r=>r.src));
     const next=g==='A'?()=>runHeat('B'):()=>runFinal();
-    brScreen(`${g}조 예선 결과`,`상위 ${e}명 탈출, 하위 ${n-e}명 결승 진출`,
+    brScreen(`${g}조 예선 결과`,`상위 ${e}${unit()} 탈출, 하위 ${n-e}${unit()} 결승 진출`,
       [{t:'예선 순위',items:sorted.map((r,i)=>({l:r.src,cls:i<e?'esc':'adv',tag:`${i+1}등 · ${i<e?'탈출':'결승행'}`}))}],
       g==='A'?'🏁 B조 예선 시작':'🔥 결승 시작',next);
     $('brReplay').style.display='';
@@ -771,7 +791,10 @@ function runHeat(g){
 }
 function runFinal(){
   const fin=[...TOUR.advA,...TOUR.advB];
-  brScreen('결승 진출자',`${fin.length}명 중 꼴찌가 커피를 삽니다`,[{t:'결승',items:fin.map(l=>({l,cls:'adv'}))}],'🔥 결승 출발',()=>{
+  if(duo&&fin.every(l=>l.owner===fin[0].owner)){ // 결승에 한 사람 동물만 남으면 달릴 필요가 없다
+    brScreen('결승 없이 커피 확정!',`결승에 ${fin[0].owner} 님의 동물만 남았습니다`,[{t:'결승 진출',items:fin.map(l=>({l,cls:'adv'}))}],'☕ 결과 보기',()=>sweepResult(fin,TOUR.esc));return;
+  }
+  brScreen('결승 진출자',duo?`${fin.length}마리 중 꼴찌의 주인이 커피를 삽니다`:`${fin.length}명 중 꼴찌가 커피를 삽니다`,[{t:'결승',items:fin.map(l=>({l,cls:'adv'}))}],'🔥 결승 출발',()=>{
     runRace({kind:'final',entries:fin,done:sorted=>finalResult(sorted,TOUR.esc)});
   });
 }
@@ -882,7 +905,7 @@ function commentate(now,order,t){
   if(G.phase!=='race'){say('');return;}
   if(!C.until){C.until=now+1500;C.from=now;C.p=0;say('🎙️ 출발했습니다!');}
   const pick=(list,r,other)=>{const free=list.filter(x=>!C.used.has(x+r.lane));const l=(free.length?free:list)[Math.floor(rnd()*(free.length||list.length))];C.used.add(l+r.lane);
-    const f=nameForms(r.name);return l.replace(/\{(\w)\}/g,(_,k)=>k==='V'?subj(r.A.name):f[k]);};
+    const f=nameForms(r.owner||r.name);if(r.owner)f.I=r.name;return l.replace(/\{(\w)\}/g,(_,k)=>k==='V'?subj(r.A.name):f[k]);};
   let best=null;const offer=(p,make,hot)=>{if(!best||p>best.p)best={p,make,hot};};
   // 특수 행동: 상태가 0.12초 이상 이어지면 한 번만 알린다
   for(const r of G.racers){
@@ -975,7 +998,7 @@ function runRace(cfg){
   show('race');raceEl.classList.remove('rp');
   svg.innerHTML='';
   const n=cfg.entries.length;
-  const racers=cfg.entries.map((l,i)=>({src:l,name:l.name,key:l.key,lane:i,A:ANIMALS[l.key],X:28+10*rnd(),shape:makeShape(l.key),fin:false,rank:0,fr:0,d:0}));
+  const racers=cfg.entries.map((l,i)=>({src:l,name:l.name,owner:l.owner,col:l.col,key:l.key,lane:i,A:ANIMALS[l.key],X:28+10*rnd(),shape:makeShape(l.key),fin:false,rank:0,fr:0,d:0}));
   const sorted=racers.slice().sort((a,b)=>a.X-b.X);
   let decIdx,focus,hl;
   if(cfg.kind==='single'){const k=cfg.k||n;decIdx=k<n?k-1:n-2;focus=[k];hl=i=>i+1===k?'cf':'';}
@@ -987,7 +1010,7 @@ function runRace(cfg){
   if(cfg.secret){G.secret={focus,hl,at:sorted[0].X*.75,step:-1};G.focus=[Math.ceil(n/2),Math.floor(n/2)+1];G.hl=()=>'';}
   G.layers={lanes:mk('g',{},svg),tags:mk('g',{},svg),cheer:mk('g',{},svg),anim:mk('g',{},svg),fx:mk('g',{},svg),photo:mk('g',{},svg),bar:mk('g',{},svg)};
   racers.forEach(r=>{r.g=mk('g',{},G.layers.anim);r.g.innerHTML=r.A.art;r.refs={_pf:0};r.g.querySelectorAll('[data-p]').forEach(e=>r.refs[e.dataset.p]=e);
-    r.tag=mk('text',{'font-weight':800,fill:'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
+    r.tag=mk('text',{'font-weight':800,fill:r.col||'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
   $('banner').classList.remove('on');$('slow').style.display='none';$('toast').style.display='none';hideCall();
   layout();say('🎙️ 잠시 후 출발합니다!');wakeOn();
   requestAnimationFrame(loop);
@@ -1198,7 +1221,7 @@ function updHud(order){
   const hud=$('hud');hud.innerHTML='';
   order.forEach((r,k)=>{const cls=G.hl(k),d=document.createElement('div');d.className='hr '+cls+(r.fin?' done':'');
     d.innerHTML=`<span class="rk">${k+1}등</span><span class="e">${r.A.emoji}</span><span class="n"></span>${cls==='cf'?'<span>☕</span>':''}`;
-    d.querySelector('.n').textContent=r.name;hud.appendChild(d);});
+    const nm=d.querySelector('.n');nm.textContent=r.name;nm.style.color=r.col||'';hud.appendChild(d);});
   G.hudR=hud.offsetLeft+hud.offsetWidth;G.hudB=hud.offsetTop+hud.offsetHeight;
 }
 /* 이름표: 동물보다 뒤 레이어에서 꼬리 뒤쪽 바닥을 따라간다. 왼쪽에 자리가 없으면(출발선 등) 동물 앞쪽에 둔다 */
@@ -1350,20 +1373,28 @@ function showBanner(){
   const cfg=G.cfg;
   if(cfg.kind==='heat'){$('bn1').textContent=`${cfg.group}조 예선 · 탈출 확정!`;$('bn2').textContent=`🔥 ${G.next.A.emoji} ${G.next.name}부터 결승행`;}
   else{const l=cfg.kind==='single'?G.sorted[cfg.k-1]:G.sorted[G.n-1];
-    $('bn1').textContent=`${cfg.kind==='single'?rankName(cfg.k,G.n):'결승 꼴찌'} 확정!`;$('bn2').textContent=`☕ ${l.A.emoji} ${l.name} 당첨!`;}
+    $('bn1').textContent=`${cfg.kind==='single'?rankName(cfg.k,G.n):'결승 꼴찌'} 확정!`;$('bn2').textContent=`☕ ${l.A.emoji} ${l.name} 당첨!`;if(l.owner)$('bn2').textContent=`☕ ${l.owner} 당첨! (${l.A.emoji} ${l.name})`;}
   $('banner').classList.add('on');
 }
 function endRace(){wakeOff();G.cfg.done(G.sorted);}
 function finalResult(sorted,esc,rank){
   const n=sorted.length,k=esc?n:rank,l=sorted[k-1];
-  $('resTitle').textContent=`${l.name} 님이 커피 쏩니다!`;
-  $('resSub').textContent=`${l.A.emoji} ${l.A.name} · ${esc?'결승 꼴찌':rankName(k,n)}`;
+  $('resTitle').textContent=`${l.owner||l.name} 님이 커피 쏩니다!`;
+  $('resSub').textContent=`${l.A.emoji}${l.owner?' '+l.name:''} ${l.A.name} · ${esc?'결승 꼴찌':rankName(k,n)}`;
   $('resList').innerHTML='';
   sorted.forEach((r,i)=>{const d=document.createElement('div');d.className='rr'+(i+1===k?' cf':'');
     d.innerHTML=`<span class="r">${i+1}등</span><span class="em">${r.A.emoji}</span><span class="nm"></span>${i+1===k?'<span class="cup">☕</span>':''}`;
-    d.querySelector('.nm').textContent=r.name;$('resList').appendChild(d);});
+    d.querySelector('.nm').textContent=r.name;d.querySelector('.nm').style.color=r.col||'';$('resList').appendChild(d);});
+  showEsc(esc);show('s5');
+}
+function sweepResult(fin,esc){
+  $('resTitle').textContent=`${fin[0].owner} 님이 커피 쏩니다!`;$('resSub').textContent='결승에 혼자 남았어요';$('resList').innerHTML='';
+  fin.forEach(l=>{const d=document.createElement('div');d.className='rr cf';d.innerHTML=`<span class="em">${ANIMALS[l.key].emoji}</span><span class="nm"></span><span class="cup">☕</span>`;
+    const e=d.querySelector('.nm');e.textContent=l.name;e.style.color=l.col;$('resList').appendChild(d);});
+  showEsc(esc);show('s5');
+}
+function showEsc(esc){
   if(esc&&esc.length){$('escCard').style.display='';const b=$('escList');b.innerHTML=esc.map(x=>giHtml(x,'esc','탈출')).join('');fillNames(b,esc);}else $('escCard').style.display='none';
-  show('s5');
 }
 
 /* 전체화면 */
@@ -1383,6 +1414,11 @@ document.addEventListener('fullscreenchange',fsChange);document.addEventListener
 
 /* 테스트용: 토너먼트 꼴찌 확률 시뮬레이션 (실제 조 나누기·진출 규칙 함수 그대로 사용) */
 window.__draw=drawRank;
+/* 1인 2마리: 사람별 커피 확률, 결승 전 면제 비율, 결승 생략 비율 */
+window.__simDuo=(n,trials)=>{const pay=new Array(n).fill(0),names=pay.map((_,i)=>String(i));let free=0,sweep=0;
+  for(let t=0;t<trials;t++){const [A,B]=makeGroups(duoLineup(names)),heat=g=>{const s=shuffle(g.slice());return s.slice(s.length-advCount(s.length));};
+    const fin=shuffle([...heat(A),...heat(B)]),own=new Set(fin.map(l=>l.owner));free+=n-own.size;if(own.size===1)sweep++;pay[+fin[fin.length-1].owner]++;}
+  return{pay,free:free/trials/n,sweep:sweep/trials};};
 window.__simTour=(n,trials)=>{const cnt=new Array(n).fill(0),ppl=Array.from({length:n},(_,i)=>({id:i}));
   for(let t=0;t<trials;t++){const [A,B]=makeGroups(ppl);const heat=g=>{const s=shuffle(g.slice());return s.slice(s.length-advCount(s.length));};
     const fin=shuffle([...heat(A),...heat(B)]);cnt[fin[fin.length-1].id]++;}return cnt;};
