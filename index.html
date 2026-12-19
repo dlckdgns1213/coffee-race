@@ -812,6 +812,19 @@ function toggleMute(){
 }
 $('mute1').onclick=toggleMute;$('muteR').onclick=toggleMute;showMute();
 
+/* ---------- 화면 꺼짐 방지: 경주와 다시보기 동안만 ---------- */
+let wakeWant=false,wakeLock=null,wakeBusy=false;
+async function wakeOn(){
+  wakeWant=true;if(!navigator.wakeLock||wakeLock||wakeBusy||document.hidden)return;wakeBusy=true;
+  try{const w=await navigator.wakeLock.request('screen');
+    if(!wakeWant)w.release().catch(()=>{});
+    else{wakeLock=w;w.addEventListener('release',()=>{if(wakeLock===w)wakeLock=null;});}
+  }catch(e){}
+  wakeBusy=false;
+}
+function wakeOff(){wakeWant=false;const w=wakeLock;wakeLock=null;if(w)w.release().catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wakeWant)wakeOn();}); // 다른 앱에 다녀오면 풀리므로 다시 켠다
+
 /* ---------- 해설 자막 ---------- */
 /* 이름 뒤에 붙는 말: 받침이 있으면 창훈이/창훈이네, 없으면 미소/미소네. 직함과 한글이 아닌 이름에는 '이'를 붙이지 않는다 */
 const TITLE=/(부장|차장|과장|팀장|사장|회장|실장|반장|국장|원장|소장|점장|사원|연구원|인턴|선생|님|쌤)$/;
@@ -954,7 +967,7 @@ function runRace(cfg){
   racers.forEach(r=>{r.g=mk('g',{},G.layers.anim);r.g.innerHTML=r.A.art;r.refs={_pf:0};r.g.querySelectorAll('[data-p]').forEach(e=>r.refs[e.dataset.p]=e);
     r.tag=mk('text',{'font-weight':800,fill:'#3A2A12',stroke:'#FFF7E6','stroke-width':2,'paint-order':'stroke'},G.layers.tags);r.tag.textContent=r.name;});
   $('banner').classList.remove('on');$('slow').style.display='none';$('toast').style.display='none';hideCall();
-  layout();say('🎙️ 잠시 후 출발합니다!');
+  layout();say('🎙️ 잠시 후 출발합니다!');wakeOn();
   requestAnimationFrame(loop);
 }
 
@@ -1253,7 +1266,7 @@ function showBanner(){
     $('bn1').textContent=`${cfg.kind==='single'?rankName(coffee,G.n):'결승 꼴찌'} 확정!`;$('bn2').textContent=`☕ ${l.A.emoji} ${l.name} 당첨!`;}
   $('banner').classList.add('on');
 }
-function endRace(){G.cfg.done(G.sorted);}
+function endRace(){wakeOff();G.cfg.done(G.sorted);}
 function finalResult(sorted,esc){
   const n=sorted.length,k=esc?n:coffee,l=sorted[k-1];
   $('resTitle').textContent=`${l.name} 님이 커피 쏩니다!`;
